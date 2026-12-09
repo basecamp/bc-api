@@ -134,8 +134,7 @@ _Optional parameters_:
 * `since` - Time-range filter. One of `last_7_days`, `last_30_days`, `last_90_days`, `last_12_months`, `custom`, or `forever` (the default — search across all time). The four presets match when a recording was last updated. `custom` matches when a recording was created, between `from` and `to`. Unrecognized values are normalized to `forever`. Available since Basecamp 5.
 * `from`, `to` - With `since=custom`, the first and last day of the range, as `YYYY-MM-DD`. Both days are included in full, in UTC. Reversed dates are swapped, and dates after today are treated as today. If either date is missing or unreadable, the search covers all time.
 * `sort` - Sort order. `best_match` (the default, also used when blank) ranks by relevance with a recency boost; `recency` orders newest first by the date the time-range filter matches on: when a recording was last updated for a preset, and when it was created for `custom` and `forever`. Unrecognized values fall back to recency ordering.
-* `page` - Page number for pagination (default: 1).
-* `per_page` - Number of results per page (default: 50).
+* `page` - Page number for pagination (default: 1). Each page holds up to 50 results.
 
 _Deprecated parameters_ (kept for backwards compatibility with older clients; prefer the plural array forms above):
 
@@ -224,6 +223,8 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -A 'MyApp (yourname@example.com
 <!-- END GET /search.json -->
 
 The `plain_text_content` field contains HTML with search terms wrapped in `<em>` tags for highlighting. Be sure to escape this content appropriately when rendering.
+
+A chat line that replies to another line carries `original`, the line it quotes, as described in [Replies and the line they quote](campfires.md#replies-and-the-line-they-quote). In search results, `original` also has `plain_text_content`, without highlighted search terms.
 
 [1]: ../README.md#pagination
 [2]: projects.md#projects

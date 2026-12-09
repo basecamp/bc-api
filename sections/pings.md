@@ -6,6 +6,7 @@ Endpoints:
 - [Get Pings](#get-pings)
 - [Get a Ping](#get-a-ping)
 - [Create a Ping](#create-a-ping)
+- [Get people to ping](#get-people-to-ping)
 
 A Ping is a private conversation between people on the same account, not tied to a project. A Ping with two people (you and one other) is a direct Ping. A Ping with more than two is a group Ping. Each Ping has one Campfire, and its messages are the lines in that Campfire. See [Reading and writing lines in a Ping](#reading-and-writing-lines-in-a-ping).
 
@@ -257,6 +258,74 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
   https://3.basecampapi.com/$ACCOUNT_ID/circles.json
 ```
 
+Get people to ping
+------------------
+
+* `GET /autocompletables/circles/people.json` will return who the current user can start a Ping with: the people they can reach on the account, followed by the groups and group Pings they can pick to ping several people at once. It's the list behind Basecamp's Ping people picker. Integrations that can't be pinged are left out, and, on accounts with the Admin Pro Pack, people who can't use Pings.
+
+_Optional parameters_:
+
+* `people_only` - set to `true` to leave out group Pings.
+* `include_circle_entries` - set to `true` to return each named group Ping as a `circle` entry, to open it rather than start a new one, and to give every entry a `rank`: `1` for people, `2` for groups and Pings.
+* `include_unnamed_circles` - with `include_circle_entries`, set to `true` to include group Pings nobody named.
+
+Each entry has a `type`:
+
+* `person` - `value` is the person's ID. `mentionable` carries what a [mention](rich_text.md#inserting-a-mention) of them needs. `out_of_office`, present when they're out, gives `start_date`, `end_date` and `back_on_date` as short, display-ready dates (`"Jun 3"`), not ISO 8601.
+* `group` - a group of people, or a group Ping without `include_circle_entries`: `value` is the comma-separated IDs of its people, to pass as `users` to [Create a Ping](#create-a-ping).
+* `circle` - an existing group Ping: `value` is `circle:` followed by its ID. `url` is its path in the Basecamp web app.
+
+If Pings are turned off for the current user, it answers `403 Forbidden` with no body.
+
+###### Example JSON Response
+<!-- START GET /autocompletables/circles/people.json -->
+```json
+[
+  {
+    "type": "person",
+    "value": 1049715913,
+    "name": "Victor Cooper",
+    "client": false,
+    "agent": false,
+    "employee": true,
+    "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar",
+    "company_id": 1033447817,
+    "company_name": "Honcho Design",
+    "mentionable": {
+      "sgid": "BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9QZXJzb24vMTA0OTcxNTkxMz9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg9hdHRhY2hhYmxlBjsAVA==--e627c45e6b34e08862da23906862412620e4d5d9",
+      "gid": "gid://bc3/Person/1049715913",
+      "name": "Victor",
+      "type": "person"
+    },
+    "rank": 1
+  },
+  {
+    "type": "person",
+    "value": 1049715915,
+    "name": "Amy Rivera",
+    "client": false,
+    "agent": false,
+    "employee": false,
+    "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMtkkT4=--9927c47a4cbee30a7f9aea667882496aba799149/avatar",
+    "company_id": null,
+    "company_name": null,
+    "mentionable": {
+      "sgid": "BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9QZXJzb24vMTA0OTcxNTkxNT9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg9hdHRhY2hhYmxlBjsAVA==--56bb1f99675fd8fe08f93a706a5d2ddaa8412625",
+      "gid": "gid://bc3/Person/1049715915",
+      "name": "Amy",
+      "type": "person"
+    },
+    "rank": 1
+  }
+]
+```
+<!-- END GET /autocompletables/circles/people.json -->
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/autocompletables/circles/people.json?include_circle_entries=true"
+```
+
 Reading and writing lines in a Ping
 -----------------------------------
 
@@ -265,6 +334,8 @@ A Ping's messages are the lines in its Campfire. Use the Ping's `links.lines` UR
 * `GET` the `links.lines` URL to [read the lines](campfires.md#get-campfire-lines), which are [paginated][pagination].
 * `POST` to it to [post a line](campfires.md#create-a-campfire-line). People in the Ping are notified as for any Ping, and the line makes the Ping appear in [Get Pings](#get-pings).
 * `links.files` takes [Campfire uploads](campfires.md#upload-a-file-to-a-campfire) the same way.
+
+Replies in a Ping's lines and files carry [`original`](campfires.md#replies-and-the-line-they-quote), the line they quote, as in any Campfire.
 
 The Campfire's ID is the last number in `links.lines`, so the flat routes work too: for `.../buckets/1/chats/2/lines.json`, use `/chats/2/lines.json` with the Campfire endpoints.
 

@@ -14,6 +14,8 @@ Endpoints:
 - [Get person](#get-person)
 - [Get my personal info](#get-my-personal-info)
 - [Update my personal info](#update-my-personal-info)
+- [Update my avatar](#update-my-avatar)
+- [Remove my avatar](#remove-my-avatar)
 - [Get my preferences](#get-my-preferences)
 - [Update my preferences](#update-my-preferences)
 
@@ -93,6 +95,8 @@ Update who can access a project
 * `grant` - an array of people IDs.
 * `revoke` - an array of people IDs.
 * `create` - an array of new people with `name` and `email_address` properties, and optional `title` and `company_name` properties.
+
+Only team members and agents are granted here. A client's ID in `grant`, or a `create` entry whose email address belongs to a client, is skipped: the client gets no access and appears in neither `granted` nor `revoked`, so the response can be a `200 OK` with both empty. Add clients with [Add and remove clients on a project](#add-and-remove-clients-on-a-project).
 
 ###### Example JSON Request
 <!-- START PUT PAYLOAD /projects/1/people/users.json -->
@@ -554,6 +558,13 @@ Update my personal info
 * `time_zone_name` - the user's time zone (e.g. `America/Chicago`).
 * `first_week_day` - the first day of the week (`0` for Sunday, `1` for Monday).
 * `time_format` - time display format.
+* `avatar` - a new profile photo. [Update my avatar](#update-my-avatar) is the simpler way to
+  change it. Here it can't go in a JSON body: send the request as
+  `multipart/form-data` with the image file in the `person[avatar]` field, alongside any other
+  fields as `person[name]`, `person[title]` and so on, as in the example below. Send a PNG, JPEG,
+  GIF, WebP, AVIF or HEIC image. An avatar that isn't a file (a string such as an
+  `attachable_sgid` or a URL, a JSON object, or an `avatar` outside `person`) gets
+  `422 Unprocessable Entity` with an `error` message, and nothing is changed.
 
 This endpoint will return `204 No Content` if the update was a success. Returns `422 Unprocessable Entity` if the update fails (e.g. the email address is already in use).
 
@@ -573,6 +584,57 @@ This endpoint will return `204 No Content` if the update was a success. Returns 
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"Victor Cooper","title":"Chief Strategist"}' -X PUT \
   https://3.basecampapi.com/$ACCOUNT_ID/my/profile.json
+```
+
+###### Upload an avatar
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X PUT \
+  -F "person[avatar]=@avatar.png;type=image/png" \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/profile.json
+```
+
+
+Update my avatar
+----------------
+
+* `PUT /my/avatar.json` will upload or replace the current user's profile photo. An agent's token
+  sets the agent's own avatar, as its settings page in Basecamp does.
+
+Avatars use direct multipart file upload rather than the standard two-stage `/attachments` flow used elsewhere in the API.
+
+**Required parameters**:
+
+* `avatar` - the image file, sent as a multipart form upload. Accepted formats: PNG, JPEG, GIF,
+  WebP, AVIF, HEIF, HEIC. Returns `422 Unprocessable Entity` with an `error` message, and leaves the
+  photo as it was, when the file is missing, isn't a file upload (a string such as an
+  `attachable_sgid` or a URL, or anything in a JSON body), or isn't one of those formats.
+
+Returns `204 No Content` on success.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -X PUT \
+  -F "avatar=@avatar.png;type=image/png" \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/avatar.json
+```
+
+Remove my avatar
+----------------
+
+* `DELETE /my/avatar.json` will remove the current user's profile photo, leaving their initials in
+  its place. An agent's token removes the agent's own avatar.
+
+Returns `204 No Content` on success.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -X DELETE \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/avatar.json
 ```
 
 
