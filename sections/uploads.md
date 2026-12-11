@@ -324,6 +324,8 @@ This endpoint will return `201 Created` with the current JSON representation of 
 }
 ```
 
+Creating an upload uses up its attachment, so retrying with the same `attachable_sgid` never creates a second upload, even when the retry is sent while the first request is still running. Past the usual checks, the retry gets `201 Created` if the first request never saved its upload, and `404 Not Found` if it did, or, when it arrives just as the first request finishes, occasionally a `5xx` error. The storage limit is checked first, so a retry can get `507 Insufficient Storage` whether or not the first request saved its upload, including when that upload is what reached the limit. A `404` on a retry can't be told from a bad `attachable_sgid`. You can look for the upload in the vault's [list of uploads](#get-uploads), but don't take its absence as proof that the create failed: the list can lag a just-created upload by a few seconds, and after a `5xx` the first request may still be finishing. Retrying with the same `attachable_sgid` is always safe. Staging the file again gives you a new `attachable_sgid`, and publishing that one can create a second upload.
+
 ###### Example JSON Request
 
 ```json
