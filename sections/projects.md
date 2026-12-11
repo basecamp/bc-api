@@ -18,6 +18,8 @@ Endpoints:
 - [Archive a project](#archive-a-project)
 - [Unarchive a project](#unarchive-a-project)
 - [Trash a project](#trash-a-project)
+- [Get the projects directory](#get-the-projects-directory)
+- [Get home](#get-home)
 
 Get all projects
 ----------------
@@ -934,6 +936,382 @@ On accounts whose plan can't trash projects, the project is deleted permanently 
 ```shell
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -X DELETE \
   https://3.basecampapi.com/$ACCOUNT_ID/projects/2085958507.json
+```
+
+Get the projects directory
+--------------------------
+
+* `GET /projects/directory.json` will return a [paginated list][pagination] of the projects the current user can see, sorted by name, 100 per page: the ones they're in, and the ones open to everyone on the account that they can join. It's the list behind Basecamp's "All projects" page.
+
+_Optional parameters_:
+
+* `name_filter` - only return projects whose name contains this text.
+* `show_archived_and_trashed` - set to `true` to include archived and trashed projects too.
+* `view` - set to `inactive` to return only archived and trashed projects. It takes precedence over `show_archived_and_trashed`.
+
+Each entry is a short form of a project: `id`, `status`, `name`, `description`, `purpose`, `clients_enabled`, `app_url`, `bookmark_url` and `star_url` as in [Get a project](#get-a-project), and:
+
+* `bookmarked` - whether the current user starred the project.
+* `color` - the color the current user chose for the project, or `null`.
+* `can_join` - `true` when the current user isn't in the project yet but can join it.
+* `client_name` - the name of the client company, only present for a project with clients that has one.
+
+For the full project, call [Get a project](#get-a-project) with its `id`.
+
+###### Example JSON Response
+<!-- START GET /projects/directory.json -->
+```json
+[
+  {
+    "id": 2085958504,
+    "status": "active",
+    "name": "The Leto Laptop",
+    "description": "Laptop product launch.",
+    "purpose": "topic",
+    "clients_enabled": false,
+    "app_url": "https://3.basecamp.com/195539477/projects/2085958504",
+    "bookmark_url": "https://3.basecampapi.com/195539477/my/bookmarks/BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9CdWNrZXQvMjA4NTk1ODUwND9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg1yZWFkYWJsZQY7AFQ=--63c6529d88eaffe640cc1ca84888819d8d327108.json",
+    "star_url": "https://3.basecampapi.com/195539477/buckets/2085958504/stars.json",
+    "bookmarked": false,
+    "color": null,
+    "can_join": false
+  },
+  {
+    "id": 2085958505,
+    "status": "active",
+    "name": "The Leto Locator",
+    "description": "New software and hardware built for locating and securing Leto products.",
+    "purpose": "topic",
+    "clients_enabled": false,
+    "app_url": "https://3.basecamp.com/195539477/projects/2085958505",
+    "bookmark_url": "https://3.basecampapi.com/195539477/my/bookmarks/BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9CdWNrZXQvMjA4NTk1ODUwNT9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg1yZWFkYWJsZQY7AFQ=--427e605de283e100f75da40006030176fd863024.json",
+    "star_url": "https://3.basecampapi.com/195539477/buckets/2085958505/stars.json",
+    "client_name": "Leto Brand",
+    "bookmarked": false,
+    "color": null,
+    "can_join": false
+  }
+]
+```
+<!-- END GET /projects/directory.json -->
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/projects/directory.json?name_filter=leto"
+```
+
+Get home
+--------
+
+* `GET /home.json` will return what the current user's Basecamp home shows: their pinned projects, their recent projects, and their [folders](folders.md). Only users have a home: an agent's token is refused with `403 Forbidden`.
+
+The response includes:
+
+* `projects` - the pinned projects sorted by name, then up to 10 of the projects the user visited most recently or joined last that aren't pinned. Each is a project as in [Get a project](#get-a-project), with `bookmarked` set when it's starred.
+* `stacks` - the user's folders, each with the `bucket_ids` of the projects in it.
+* `ordered_root_bucket_ids` - the IDs of the starred projects and folders at the top level of the home, in the order the user arranged them.
+
+###### Example JSON Response
+<!-- START GET /home.json -->
+```json
+{
+  "projects": [
+    {
+      "id": 2085958504,
+      "status": "active",
+      "created_at": "2026-10-19T15:22:00.000Z",
+      "updated_at": "2026-12-04T00:51:09.954Z",
+      "name": "The Leto Laptop",
+      "description": "Laptop product launch.",
+      "purpose": "topic",
+      "clients_enabled": false,
+      "timesheet_enabled": true,
+      "color": null,
+      "bookmark_url": "https://3.basecampapi.com/195539477/my/bookmarks/BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9CdWNrZXQvMjA4NTk1ODUwND9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg1yZWFkYWJsZQY7AFQ=--63c6529d88eaffe640cc1ca84888819d8d327108.json",
+      "star_url": "https://3.basecampapi.com/195539477/buckets/2085958504/stars.json",
+      "url": "https://3.basecampapi.com/195539477/projects/2085958504.json",
+      "app_url": "https://3.basecamp.com/195539477/projects/2085958504",
+      "dock": [
+        {
+          "id": 1069479829,
+          "title": "Message Board",
+          "name": "message_board",
+          "enabled": true,
+          "position": 1,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/message_boards/1069479829.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/message_boards/1069479829"
+        },
+        {
+          "id": 1069479830,
+          "title": "To-dos",
+          "name": "todoset",
+          "enabled": true,
+          "position": 2,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/todosets/1069479830.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todosets/1069479830"
+        },
+        {
+          "id": 1069479831,
+          "title": "Docs & Files",
+          "name": "vault",
+          "enabled": true,
+          "position": 3,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/vaults/1069479831.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/vaults/1069479831"
+        },
+        {
+          "id": 1069479832,
+          "title": "Calendar",
+          "name": "schedule",
+          "enabled": true,
+          "position": 4,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/schedules/1069479832.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/schedules/1069479832"
+        },
+        {
+          "id": 1069479833,
+          "title": "Chat",
+          "name": "chat",
+          "enabled": true,
+          "position": 5,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/chats/1069479833.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/chats/1069479833"
+        },
+        {
+          "id": 1069479834,
+          "title": "Card Table",
+          "name": "kanban_board",
+          "enabled": true,
+          "position": 7,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/card_tables/1069479834.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/card_tables/1069479834"
+        },
+        {
+          "id": 1069479840,
+          "title": "Automatic Check-ins",
+          "name": "questionnaire",
+          "enabled": true,
+          "position": 6,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/questionnaires/1069479840.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/questionnaires/1069479840"
+        },
+        {
+          "id": 1069479841,
+          "title": "Email Forwards",
+          "name": "inbox",
+          "enabled": false,
+          "position": null,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958504/inboxes/1069479841.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/inboxes/1069479841"
+        }
+      ],
+      "people": {
+        "team": {
+          "count": 8,
+          "sample": [
+            {
+              "id": 1049715938,
+              "name": "Annie Bryan",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar"
+            },
+            {
+              "id": 1049715939,
+              "name": "Cheryl Walters",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBONkkT4=--b57b5a44335d4c3ba1a2585abd6e5c7e4c85fdd6/avatar"
+            },
+            {
+              "id": 1049715940,
+              "name": "Jared Davis",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBORkkT4=--2667d9ced3ec021946197cbb6c3083f0f95f3b6a/avatar"
+            },
+            {
+              "id": 1049715941,
+              "name": "Jennifer Hemmersmith Young",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOVkkT4=--33e3fc268c87411378691c71b6f13658e0b40967/avatar"
+            },
+            {
+              "id": 1049715942,
+              "name": "Josh Fiske",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOZkkT4=--b8553b154990a1112ab6275b749296c4a3b56334/avatar"
+            },
+            {
+              "id": 1049715943,
+              "name": "Nicole Katz",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOdkkT4=--1d2b80e583133f93afe008f88166b674fc0287a4/avatar"
+            },
+            {
+              "id": 1049715944,
+              "name": "Steve Marsh",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOhkkT4=--b169e35b345bcc26eca6964b7ef7de2c16b6f238/avatar"
+            },
+            {
+              "id": 1049715913,
+              "name": "Victor Cooper",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+            }
+          ]
+        }
+      },
+      "all_access": false,
+      "bookmarked": false
+    },
+    {
+      "id": 2085958505,
+      "status": "active",
+      "created_at": "2026-10-19T20:08:00.000Z",
+      "updated_at": "2026-12-04T00:49:50.598Z",
+      "name": "The Leto Locator",
+      "description": "New software and hardware built for locating and securing Leto products.",
+      "purpose": "topic",
+      "clients_enabled": false,
+      "timesheet_enabled": false,
+      "color": null,
+      "bookmark_url": "https://3.basecampapi.com/195539477/my/bookmarks/BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiK2dpZDovL2JjMy9CdWNrZXQvMjA4NTk1ODUwNT9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg1yZWFkYWJsZQY7AFQ=--427e605de283e100f75da40006030176fd863024.json",
+      "star_url": "https://3.basecampapi.com/195539477/buckets/2085958505/stars.json",
+      "url": "https://3.basecampapi.com/195539477/projects/2085958505.json",
+      "app_url": "https://3.basecamp.com/195539477/projects/2085958505",
+      "client_company": {
+        "id": 1033447818,
+        "name": "Leto Brand"
+      },
+      "clientside": {
+        "url": "https://3.basecampapi.com/195539477/buckets/2085958505/client/board.json",
+        "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/client/board"
+      },
+      "dock": [
+        {
+          "id": 1069480049,
+          "title": "Message Board",
+          "name": "message_board",
+          "enabled": true,
+          "position": 1,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/message_boards/1069480049.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/message_boards/1069480049"
+        },
+        {
+          "id": 1069480050,
+          "title": "To-dos",
+          "name": "todoset",
+          "enabled": true,
+          "position": 2,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/todosets/1069480050.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/todosets/1069480050"
+        },
+        {
+          "id": 1069480051,
+          "title": "Docs & Files",
+          "name": "vault",
+          "enabled": true,
+          "position": 3,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/vaults/1069480051.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/vaults/1069480051"
+        },
+        {
+          "id": 1069480052,
+          "title": "Calendar",
+          "name": "schedule",
+          "enabled": true,
+          "position": 4,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/schedules/1069480052.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/schedules/1069480052"
+        },
+        {
+          "id": 1069480053,
+          "title": "Chat",
+          "name": "chat",
+          "enabled": true,
+          "position": 5,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/chats/1069480053.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/chats/1069480053"
+        },
+        {
+          "id": 1069480054,
+          "title": "Card Table",
+          "name": "kanban_board",
+          "enabled": false,
+          "position": null,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/card_tables/1069480054.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/card_tables/1069480054"
+        },
+        {
+          "id": 1069480060,
+          "title": "Automatic Check-ins",
+          "name": "questionnaire",
+          "enabled": false,
+          "position": null,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/questionnaires/1069480060.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/questionnaires/1069480060"
+        },
+        {
+          "id": 1069480061,
+          "title": "Email Forwards",
+          "name": "inbox",
+          "enabled": false,
+          "position": null,
+          "url": "https://3.basecampapi.com/195539477/buckets/2085958505/inboxes/1069480061.json",
+          "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/inboxes/1069480061"
+        }
+      ],
+      "people": {
+        "team": {
+          "count": 8,
+          "sample": [
+            {
+              "id": 1049715938,
+              "name": "Annie Bryan",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar"
+            },
+            {
+              "id": 1049715939,
+              "name": "Cheryl Walters",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBONkkT4=--b57b5a44335d4c3ba1a2585abd6e5c7e4c85fdd6/avatar"
+            },
+            {
+              "id": 1049715940,
+              "name": "Jared Davis",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBORkkT4=--2667d9ced3ec021946197cbb6c3083f0f95f3b6a/avatar"
+            },
+            {
+              "id": 1049715941,
+              "name": "Jennifer Hemmersmith Young",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOVkkT4=--33e3fc268c87411378691c71b6f13658e0b40967/avatar"
+            },
+            {
+              "id": 1049715942,
+              "name": "Josh Fiske",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOZkkT4=--b8553b154990a1112ab6275b749296c4a3b56334/avatar"
+            },
+            {
+              "id": 1049715943,
+              "name": "Nicole Katz",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOdkkT4=--1d2b80e583133f93afe008f88166b674fc0287a4/avatar"
+            },
+            {
+              "id": 1049715944,
+              "name": "Steve Marsh",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOhkkT4=--b169e35b345bcc26eca6964b7ef7de2c16b6f238/avatar"
+            },
+            {
+              "id": 1049715913,
+              "name": "Victor Cooper",
+              "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+            }
+          ]
+        }
+      },
+      "all_access": false,
+      "bookmarked": false
+    }
+  ],
+  "stacks": [],
+  "ordered_root_bucket_ids": []
+}
+```
+<!-- END GET /home.json -->
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/home.json
 ```
 
 [pagination]: ../README.md#pagination
