@@ -393,7 +393,7 @@ Trash an external link
 
 This deletes the external link: its `status` becomes `"deleted"` and it no longer
 appears in the project's External links section. It doesn't go to the trash, and Basecamp
-permanently destroys it about five days later. Deleting a regular tool through
+permanently destroys it about 30 days later. Deleting a regular tool through
 [Trash a tool][trash_a_tool] doesn't always delete it.
 
 This endpoint returns `204 No Content` if successful.
