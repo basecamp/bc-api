@@ -1,17 +1,21 @@
 My assignments
 ===============
 
-Retrieve the current user's assignments — active ones split by priority, completed ones, and due ones filtered by time scope — and manage their priority order ("Up Next"). For how to actually change an assignment (assign someone, complete it, reschedule it), see [Act on assignments](#act-on-assignments), which routes you to the to-do, card, and card table step endpoints.
+Retrieve the current user's assignments — active ones split by priority, completed ones, and due ones filtered by time scope — and manage their priority order ("Up Next"). You can also retrieve the assignments the current user gave to other people ("assignings"). For how to actually change an assignment (assign someone, complete it, reschedule it), see [Act on assignments](#act-on-assignments), which routes you to the to-do, card, and card table step endpoints.
 
 Each assignment includes its content, type, bucket, parent, assignees, due dates, completion status, and any child assignments (e.g. card table steps nested under their parent card).
 
-**Note:** the retrieval endpoints below — Get assignments, Get completed assignments, and Get due assignments — return the full result set and are not paginated.
+**Note:** Get assignments and Get due assignments return the full result set and are not paginated. Get completed assignments returns the full result set too, unless you send a `page` parameter. Get assignments by project, Get assignings by project, Get overdue assignings, and Get completed assignings are [paginated](../README.md#pagination): follow the `Link` header to get the next page.
 
 Endpoints:
 
 - [Get assignments](#get-assignments)
+- [Get assignments by project](#get-assignments-by-project)
 - [Get completed assignments](#get-completed-assignments)
 - [Get due assignments](#get-due-assignments)
+- [Get overdue assignings](#get-overdue-assignings)
+- [Get assignings by project](#get-assignings-by-project)
+- [Get completed assignings](#get-completed-assignings)
 - [Prioritize an assignment](#prioritize-an-assignment)
 - [Deprioritize an assignment](#deprioritize-an-assignment)
 - [Reorder Up Next](#reorder-up-next)
@@ -402,10 +406,121 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCO
 ```
 
 
+Get assignments by project
+--------------------------
+
+* `GET /my/assignments/buckets.json` will return a [paginated list](../README.md#pagination) of the current user's active assignments that aren't in Up Next, grouped the way the My Tasks page groups them: by project, then by to-do list or card table column. Projects come starred first, then by name. Lists and the assignments in them come in their position order.
+
+Each project has `starred` and a `lists` array. Each list has a `type`, a `title` and an `assignments` array, with the same fields as [Get assignments](#get-assignments). An assignment's `children` are the current user's steps on it, for to-dos and cards, in their position order. A to-do or card that is listed only for those steps can be assigned to someone else.
+
+A list's `id` is the ID of what holds its assignments, and `type` says what that is:
+
+* `Todolist`: a [to-do list](todolists.md), or a [group](todolist_groups.md) in one, with a `title` of `List: Group`.
+* `Todoset`: the project's [to-do set](todosets.md), for to-dos outside any list.
+* `Kanban::Column`, `Kanban::Triage`, `Kanban::NotNowColumn` or `Kanban::DoneColumn`: a [card table column](card_table_columns.md), with a `title` of `Card table: Column`.
+* `Kanban::OnHold`: a column's on hold section.
+
+Follow the `Link` header for the next page, which is the last when there is none. The `page` in it is an opaque cursor, not a number. There is no `X-Total-Count` header.
+
+A page can end in the middle of a project or a list. The next page then starts with the same project and list `id`, holding the rest of its assignments.
+
+###### Example JSON Response
+<!-- START GET /my/assignments/buckets.json -->
+```json
+[
+  {
+    "id": 2085958503,
+    "name": "Honcho Recruiting and Hiring",
+    "app_url": "https://3.basecamp.com/195539477/buckets/2085958503",
+    "starred": false,
+    "lists": [
+      {
+        "id": 1069479710,
+        "type": "Todolist",
+        "title": "Phone screen",
+        "app_url": "https://3.basecamp.com/195539477/buckets/2085958503/todolists/1069479710",
+        "assignments": [
+          {
+            "id": 1069479711,
+            "app_url": "https://3.basecamp.com/195539477/buckets/2085958503/todos/1069479711",
+            "content": "Mary Brown",
+            "starts_on": null,
+            "due_on": null,
+            "bucket": {
+              "id": 2085958503,
+              "name": "Honcho Recruiting and Hiring",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958503"
+            },
+            "completed": false,
+            "type": "todo",
+            "assignees": [
+              {
+                "id": 1049715913,
+                "name": "Victor Cooper",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+              }
+            ],
+            "comments_count": 0,
+            "has_description": false,
+            "parent": {
+              "id": 1069479710,
+              "title": "Phone screen",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958503/todolists/1069479710"
+            },
+            "children": []
+          },
+          {
+            "id": 1069479712,
+            "app_url": "https://3.basecamp.com/195539477/buckets/2085958503/todos/1069479712",
+            "content": "Lisa Larue",
+            "starts_on": null,
+            "due_on": null,
+            "bucket": {
+              "id": 2085958503,
+              "name": "Honcho Recruiting and Hiring",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958503"
+            },
+            "completed": false,
+            "type": "todo",
+            "assignees": [
+              {
+                "id": 1049715913,
+                "name": "Victor Cooper",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+              }
+            ],
+            "comments_count": 0,
+            "has_description": false,
+            "parent": {
+              "id": 1069479710,
+              "title": "Phone screen",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958503/todolists/1069479710"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+<!-- END GET /my/assignments/buckets.json -->
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/assignments/buckets.json
+```
+
+
 Get completed assignments
 -------------------------
 
-* `GET /my/assignments/completed.json` will return the current user's completed assignments. Archived and trashed recordings are excluded.
+* `GET /my/assignments/completed.json` will return the current user's completed assignments, most recently completed first. Archived and trashed recordings are excluded.
+
+**Optional query parameters**:
+
+* `page` - return one page of the results, as a [paginated list](../README.md#pagination). Follow the `Link` header to get the next page. Without `page`, the response holds all the completed assignments in one array.
 
 ###### Example JSON Response
 <!-- START GET /my/assignments/completed.json -->
@@ -637,6 +752,280 @@ Providing an invalid `scope` returns `400 Bad Request` with an error listing the
 
 ```shell
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/assignments/due.json?scope=overdue
+```
+
+
+Get overdue assignings
+----------------------
+
+* `GET /my/assignings/overdue.json` will return a [paginated list](../README.md#pagination) of the overdue to-dos, cards, and steps that the current user assigned to other people and that aren't completed. They come in the order of the "Stuff I've assigned" page: oldest due date first, then by project name, with the assignments of one list together.
+
+Each assignment has the same fields as [Get assignments](#get-assignments), with its `assignees`. Its `children` are always empty: a step is listed on its own, not under its to-do or card.
+
+The `page` in the `Link` header is an opaque cursor, not a number, and there is no `X-Total-Count` header. When assignments are completed or rescheduled between two requests, the next page can list one again, so tell them apart by `id`.
+
+###### Example JSON Response
+<!-- START GET /my/assignings/overdue.json -->
+```json
+[
+  {
+    "id": 1069479801,
+    "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todos/1069479801",
+    "content": "Why isn't this done yet?",
+    "starts_on": null,
+    "due_on": "2026-05-25",
+    "bucket": {
+      "id": 2085958504,
+      "name": "Honcho HQ",
+      "app_url": "https://3.basecamp.com/195539477/buckets/2085958504"
+    },
+    "completed": false,
+    "type": "todo",
+    "assignees": [
+      {
+        "id": 1049715938,
+        "name": "Annie Bryan",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar"
+      },
+      {
+        "id": 1049715939,
+        "name": "Cheryl Walters",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBONkkT4=--b57b5a44335d4c3ba1a2585abd6e5c7e4c85fdd6/avatar"
+      },
+      {
+        "id": 1049715940,
+        "name": "Jared Davis",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBORkkT4=--2667d9ced3ec021946197cbb6c3083f0f95f3b6a/avatar"
+      },
+      {
+        "id": 1049715941,
+        "name": "Jennifer Hemmersmith Young",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOVkkT4=--33e3fc268c87411378691c71b6f13658e0b40967/avatar"
+      },
+      {
+        "id": 1049715942,
+        "name": "Josh Fiske",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOZkkT4=--b8553b154990a1112ab6275b749296c4a3b56334/avatar"
+      },
+      {
+        "id": 1049715943,
+        "name": "Nicole Katz",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOdkkT4=--1d2b80e583133f93afe008f88166b674fc0287a4/avatar"
+      },
+      {
+        "id": 1049715944,
+        "name": "Steve Marsh",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOhkkT4=--b169e35b345bcc26eca6964b7ef7de2c16b6f238/avatar"
+      },
+      {
+        "id": 1049715913,
+        "name": "Victor Cooper",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+      }
+    ],
+    "comments_count": 0,
+    "has_description": false,
+    "parent": {
+      "id": 1069479800,
+      "title": "Marketing Campaign: TV Ad",
+      "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todolists/1069479800"
+    },
+    "children": []
+  }
+]
+```
+<!-- END GET /my/assignings/overdue.json -->
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/assignings/overdue.json
+```
+
+
+Get assignings by project
+-------------------------
+
+* `GET /my/assignings/buckets.json` will return a [paginated list](../README.md#pagination) of the to-dos and cards that the current user assigned to other people and that aren't completed or overdue. The response has the same shape and order as [Get assignments by project](#get-assignments-by-project): projects starred first, then by name, then by to-do list or card table column.
+
+An assignment's `children` are the steps on it that the current user assigned to other people. A to-do or card that is listed only for those steps can have other assignees, or none, and can be overdue or completed itself.
+
+###### Example JSON Response
+<!-- START GET /my/assignings/buckets.json -->
+```json
+[
+  {
+    "id": 2085958504,
+    "name": "Honcho HQ",
+    "app_url": "https://3.basecamp.com/195539477/buckets/2085958504",
+    "starred": false,
+    "lists": [
+      {
+        "id": 1069479800,
+        "type": "Todolist",
+        "title": "Marketing Campaign: TV Ad",
+        "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todolists/1069479800",
+        "assignments": [
+          {
+            "id": 1069479804,
+            "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todos/1069479804",
+            "content": "Render all Ad variants",
+            "starts_on": "2026-06-11",
+            "due_on": "2026-06-18",
+            "bucket": {
+              "id": 2085958504,
+              "name": "Honcho HQ",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958504"
+            },
+            "completed": false,
+            "type": "todo",
+            "assignees": [
+              {
+                "id": 1049715938,
+                "name": "Annie Bryan",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar"
+              },
+              {
+                "id": 1049715939,
+                "name": "Cheryl Walters",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBONkkT4=--b57b5a44335d4c3ba1a2585abd6e5c7e4c85fdd6/avatar"
+              },
+              {
+                "id": 1049715940,
+                "name": "Jared Davis",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBORkkT4=--2667d9ced3ec021946197cbb6c3083f0f95f3b6a/avatar"
+              },
+              {
+                "id": 1049715941,
+                "name": "Jennifer Hemmersmith Young",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOVkkT4=--33e3fc268c87411378691c71b6f13658e0b40967/avatar"
+              },
+              {
+                "id": 1049715942,
+                "name": "Josh Fiske",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOZkkT4=--b8553b154990a1112ab6275b749296c4a3b56334/avatar"
+              },
+              {
+                "id": 1049715943,
+                "name": "Nicole Katz",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOdkkT4=--1d2b80e583133f93afe008f88166b674fc0287a4/avatar"
+              },
+              {
+                "id": 1049715944,
+                "name": "Steve Marsh",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOhkkT4=--b169e35b345bcc26eca6964b7ef7de2c16b6f238/avatar"
+              },
+              {
+                "id": 1049715913,
+                "name": "Victor Cooper",
+                "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+              }
+            ],
+            "comments_count": 0,
+            "has_description": false,
+            "parent": {
+              "id": 1069479800,
+              "title": "Marketing Campaign: TV Ad",
+              "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todolists/1069479800"
+            },
+            "children": []
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+<!-- END GET /my/assignings/buckets.json -->
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/assignings/buckets.json
+```
+
+
+Get completed assignings
+------------------------
+
+* `GET /my/assignings/completed.json` will return a [paginated list](../README.md#pagination) of the completed to-dos, cards, and steps that the current user assigned to other people, most recently completed first. Archived and trashed recordings are excluded. Each assignment's `children` are empty.
+
+###### Example JSON Response
+<!-- START GET /my/assignings/completed.json -->
+```json
+[
+  {
+    "id": 1069479801,
+    "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todos/1069479801",
+    "content": "Why isn't this done yet?",
+    "starts_on": null,
+    "due_on": "2026-05-25",
+    "bucket": {
+      "id": 2085958504,
+      "name": "Honcho HQ",
+      "app_url": "https://3.basecamp.com/195539477/buckets/2085958504"
+    },
+    "completed": true,
+    "type": "todo",
+    "assignees": [
+      {
+        "id": 1049715938,
+        "name": "Annie Bryan",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar"
+      },
+      {
+        "id": 1049715939,
+        "name": "Cheryl Walters",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBONkkT4=--b57b5a44335d4c3ba1a2585abd6e5c7e4c85fdd6/avatar"
+      },
+      {
+        "id": 1049715940,
+        "name": "Jared Davis",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBORkkT4=--2667d9ced3ec021946197cbb6c3083f0f95f3b6a/avatar"
+      },
+      {
+        "id": 1049715941,
+        "name": "Jennifer Hemmersmith Young",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOVkkT4=--33e3fc268c87411378691c71b6f13658e0b40967/avatar"
+      },
+      {
+        "id": 1049715942,
+        "name": "Josh Fiske",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOZkkT4=--b8553b154990a1112ab6275b749296c4a3b56334/avatar"
+      },
+      {
+        "id": 1049715943,
+        "name": "Nicole Katz",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOdkkT4=--1d2b80e583133f93afe008f88166b674fc0287a4/avatar"
+      },
+      {
+        "id": 1049715944,
+        "name": "Steve Marsh",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOhkkT4=--b169e35b345bcc26eca6964b7ef7de2c16b6f238/avatar"
+      },
+      {
+        "id": 1049715913,
+        "name": "Victor Cooper",
+        "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar"
+      }
+    ],
+    "comments_count": 0,
+    "has_description": false,
+    "parent": {
+      "id": 1069479800,
+      "title": "Marketing Campaign: TV Ad",
+      "app_url": "https://3.basecamp.com/195539477/buckets/2085958504/todolists/1069479800"
+    },
+    "children": []
+  }
+]
+```
+<!-- END GET /my/assignings/completed.json -->
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/assignings/completed.json
 ```
 
 

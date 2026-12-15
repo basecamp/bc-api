@@ -14,7 +14,14 @@ Get backlinks
 
 * `GET /recordings/2/backlinks.json` will return the most recent 20 recordings that reference the recording with an ID of `2`, newest first.
 
-Each entry is a [recording][recordings] — the referencing recording, not the backlink itself.
+Each entry is a [recording][recordings] — the referencing recording, not the backlink itself — with these fields about the reference:
+
+* `referenced_at` - when the referencing recording was last saved with the link in it. An edit elsewhere in its content moves this time too.
+* `excerpt` - plain text around the link in the referencing recording, up to ten words on each side, with `…` where it was cut.
+* `excerpt_highlight` - the link's text, to highlight in `excerpt`. Match it without regard to case.
+* `ping_title` - only when the referencing recording is in a Ping: the Ping's name, or, for an unnamed Ping, the first names and last initials of the other people in it, three at most (for example `Annie B. + Cheryl W. + 2 more people`), as Basecamp shows it to the current user.
+
+`excerpt` and `excerpt_highlight` are `null` when the link's text can't be found in the referencing recording's text.
 
 ###### Example JSON Response
 ```json
@@ -67,7 +74,10 @@ Each entry is a [recording][recordings] — the referencing recording, not the b
       "can_manage_people": true,
       "can_access_timesheet": true,
       "can_access_hill_charts": true
-    }
+    },
+    "referenced_at": "2026-07-19T14:22:11.000Z",
+    "excerpt": "…Before we ship, check the Research findings and update the checklist…",
+    "excerpt_highlight": "Research findings"
   }
 ]
 ```

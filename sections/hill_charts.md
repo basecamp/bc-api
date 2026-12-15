@@ -5,6 +5,8 @@ Hill charts visualize the progress of to-do lists on a hill-shaped curve, from "
 
 Hill charts belong to a [to-do set][2]. To get the to-do set ID for a project, see the [Get a project][1] endpoint's `dock` payload.
 
+Only a project's to-do sets have hill charts. For a to-do set in a template, every endpoint here returns `404 Not Found`.
+
 Each time someone updates a hill chart, Basecamp saves a progress update: the note they wrote and where each to-do list sat on the hill at that moment. Earlier updates are kept, so the list of progress updates is the hill chart's history.
 
 Endpoints:
@@ -62,7 +64,7 @@ Each progress update includes:
 * `dots` - where each tracked to-do list sat on the hill when the update was made. `id` is the to-do list's ID, `label` is the list's full name at the time of the update, and `position` is on the same `0`–`100` scale as the hill chart's `dots`. If the to-do list has since been permanently deleted or moved to another project, `id` is `null` and `url` and `app_url` are omitted.
 * `comments_count` and `comments_url` - discussion on the update. See [Get comments][4].
 
-The hill chart JSON includes `versions_url` when the hill chart has any progress updates.
+The hill chart JSON includes `versions_url` when the hill chart has any progress updates. For a project's to-do set with no progress updates yet, this endpoint returns `200 OK` with an empty list.
 
 To collect progress updates across all projects, for example for a weekly review, use the [progress report][5]: events with a `kind` of `hill_version_created` have a `url` that returns the full progress update.
 

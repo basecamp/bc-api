@@ -197,9 +197,9 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCO
 Get overdue to-dos
 ------------------
 
-* `GET /reports/todos/overdue.json` will return all overdue to-dos across all projects, grouped by how late they are.
+* `GET /reports/todos/overdue.json` will return a [paginated list][pagination] of overdue to-dos across all projects, latest first, grouped by how late they are.
 
-The response includes four groups:
+Each page includes the same four groups, holding that page's to-dos. Follow the `Link` header for the next page until it is blank:
 * `under_a_week_late` - to-dos due within the last 7 days
 * `over_a_week_late` - to-dos due between 7 and 30 days ago
 * `over_a_month_late` - to-dos due between 30 and 90 days ago
@@ -1087,6 +1087,8 @@ The response includes:
 
 Each schedule entry and occurrence has a `parent` with the `id` and `title` of the schedule it belongs to. Use it to separate entries from different schedules in the same project.
 
+Each also has `highlighted`, whether the entry is highlighted on its schedule. An occurrence has the highlight of its recurring entry.
+
 ###### Example JSON Response
 <!-- START GET /reports/schedules/upcoming.json -->
 ```json
@@ -1101,6 +1103,7 @@ Each schedule entry and occurrence has a `parent` with the `id` and `title` of t
       "type": "ScheduleEntry",
       "summary": "Amy's Sabbatical",
       "all_day": true,
+      "highlighted": false,
       "recurring": false,
       "starts_at": "2026-06-18",
       "ends_at": "2026-07-30",
@@ -1129,6 +1132,7 @@ Each schedule entry and occurrence has a `parent` with the `id` and `title` of t
       "type": "ScheduleEntry",
       "summary": "Team Meeting",
       "all_day": false,
+      "highlighted": false,
       "recurring": false,
       "starts_at": "2026-07-21T06:05:47.135Z",
       "ends_at": "2026-07-21T10:05:47.135Z",
@@ -1165,6 +1169,7 @@ Each schedule entry and occurrence has a `parent` with the `id` and `title` of t
       "type": "ScheduleEntry",
       "summary": "Taco Tuesday",
       "all_day": true,
+      "highlighted": false,
       "recurring": true,
       "starts_at": "2026-07-22",
       "ends_at": "2026-07-22",
@@ -1234,6 +1239,7 @@ Each schedule entry and occurrence has a `parent` with the `id` and `title` of t
       "type": "ScheduleEntry",
       "summary": "Weekly Team Meeting",
       "all_day": false,
+      "highlighted": false,
       "recurring": true,
       "starts_at": "2026-07-26T00:00:00.000-05:00",
       "ends_at": "2026-07-25T13:00:00.000-05:00",

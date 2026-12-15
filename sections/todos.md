@@ -24,6 +24,8 @@ This endpoint without any parameters returns only active, pending (i.e. not comp
 * `status` - when set to `archived` or `trashed`, will return archived or trashed to-dos that are in this list, including both pending and completed.
 * `completed` - when set to `true`, will only return to-dos that are completed. Can be combined with the `status` parameter.
 
+Each to-do tells you what the current user can do with it, as its menu in Basecamp does. `can_move` is true when they can move or copy it, `can_archive_or_trash` when they can archive it or put it in the trash, and `can_share_publicly` when they can get a public link to it. These fields answer for the user only, not for the recording's `status`. Basecamp also looks at `status`: it offers Move only when the recording isn't in the trash, and a public link only when it's active. It offers Archive and Trash only when `inherits_status` is true: Archive when the recording isn't archived, and Trash when it isn't in the trash.
+
 ###### Example JSON Response
 <!-- START GET /todolists/3/todos.json -->
 ```json
@@ -98,7 +100,10 @@ This endpoint without any parameters returns only active, pending (i.e. not comp
     "assignees": [],
     "completion_subscribers": [],
     "completion_url": "https://3.basecampapi.com/195539477/todos/1069480013/completion.json",
-    "steps": []
+    "steps": [],
+    "can_move": true,
+    "can_archive_or_trash": true,
+    "can_share_publicly": true
   }
 ]
 ```
@@ -119,6 +124,8 @@ The `steps` array holds the to-do's first 100 [subtasks][subtasks], read-only he
 is the real total, so a to-do with more than 100 is detectable; `subtasks_url` returns a
 [paginated list][2] of all of them.
 Use the [subtasks][subtasks] endpoints to create, update, complete and reorder them.
+
+The to-do tells you what the current user can do with it, as its menu in Basecamp does. `can_move` is true when they can move or copy it, `can_archive_or_trash` when they can archive it or put it in the trash, and `can_share_publicly` when they can get a public link to it. These fields answer for the user only, not for the recording's `status`. Basecamp also looks at `status`: it offers Move only when the recording isn't in the trash, and a public link only when it's active. It offers Archive and Trash only when `inherits_status` is true: Archive when the recording isn't archived, and Trash when it isn't in the trash.
 
 ###### Example JSON Response
 <!-- START GET /todos/2.json -->
@@ -269,7 +276,10 @@ Use the [subtasks][subtasks] endpoints to create, update, complete and reorder t
     }
   ],
   "completion_url": "https://3.basecampapi.com/195539477/todos/1069480015/completion.json",
-  "steps": []
+  "steps": [],
+  "can_move": true,
+  "can_archive_or_trash": true,
+  "can_share_publicly": true
 }
 ```
 <!-- END GET /todos/2.json -->
@@ -296,6 +306,7 @@ _Optional parameters_:
 * `notify` - when set to `true`, will notify the assignees about being assigned.
 * `due_on` - a date when the to-do should be completed.
 * `starts_on` - allows the to-do to run from this date to the `due_on` date.
+* `repetition_schedule_attributes` - makes the to-do repeat. An object with a `schedule` holding a `frequency`, one of `every_day`, `every_weekday`, `every_week`, `every_other_week`, `every_month`, `every_day_of_month`, `every_year`, `custom_week` (with a `week_interval` from 2 to 12) or `custom_month` (with a `month_interval` from 2 to 12, and either a `week_instance`, one of 1 to 4 or -1 for the last, to repeat on that week's weekday of the start date, or `days`, an array holding the one day of the month it repeats on, from 1 to 31), and an optional `repeats_until` date. The to-do repeats from its `starts_on`, or its `due_on` when it has no start date, so it needs one of them. Without one, or with a schedule that can't repeat, the to-do is saved without repeating. A repeating to-do's JSON carries its `repetition_schedule`.
 
 This endpoint will return `201 Created` with the current JSON representation of the to-do if the creation was a success. See the [Get a to-do](#get-a-to-do) endpoint for more info on the payload. It returns `422 Unprocessable Entity` if the to-do list is in the trash.
 
@@ -325,7 +336,7 @@ Update a to-do
 
 This endpoint will return `200 OK` with the current JSON representation of the to-do if the update was a success. See the [Get a to-do](#get-a-to-do) endpoint for more info on the payload.
 
-**Required parameters**: Pass _all existing parameters_ in addition to those being updated. Omitting a parameter will clear its value, for example, empty/missing `assignee_ids` clears existing assignees.
+**Required parameters**: Pass _all existing parameters_ in addition to those being updated. Omitting a parameter will clear its value, for example, empty/missing `assignee_ids` clears existing assignees. The one exception is `repetition_schedule_attributes`: omitting it keeps the to-do's repetition schedule.
 * `content` for what the to-do is for. This one is always required, it can't be omitted as it can't be blank.
 * `description` - containing information about the to-do. See our [Rich text guide][3] for what HTML tags allowed.
 * `assignee_ids` - an array of people that will be assigned to this to-do. Please see the [Get people][4] endpoints to retrieve them.
@@ -333,6 +344,7 @@ This endpoint will return `200 OK` with the current JSON representation of the t
 * `notify` - when set to `true`, will notify the assignees about being assigned.
 * `due_on` - a date when the to-do should be completed.
 * `starts_on` - allows the to-do to run from this date to the `due_on` date.
+* `repetition_schedule_attributes` - changes how the to-do repeats, as in [Create a to-do](#create-a-to-do). Omit it to keep the current schedule. Pass `null`, or a `schedule` with an empty `frequency`, to stop the to-do repeating. A schedule that can't repeat stops it too, so check the returned `repetition_schedule` after changing one. A kept schedule follows the dates the update leaves: it repeats from the new `starts_on`, or `due_on` when there's no start date, and stops when the update clears both.
 
 For example, to update the to-do's `content` from [Create a to-do](#create-a-todo):
 

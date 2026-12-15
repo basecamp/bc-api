@@ -6,7 +6,10 @@ Endpoints:
 - [List to-do list groups](#list-to-do-list-groups)
 - [Get a to-do list group](#get-to-do-list-group)
 - [Create a to-do list group](#create-a-to-do-list-group)
+- [Update a to-do list group](#update-a-to-do-list-group)
 - [Reposition a to-do list group](#reposition-a-to-do-list-group)
+- [Turn a group into a to-do list](#turn-a-group-into-a-to-do-list)
+- [Ungroup a to-do list group](#ungroup-a-to-do-list-group)
 
 List to-do list groups
 ----------------------
@@ -84,7 +87,10 @@ _Optional query parameters_:
     "group_position_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/groups/1069479527/position.json",
     "todos_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/1069479527/todos.json",
     "app_todos_url": "https://3.basecamp.com/195539477/buckets/2085958502/todolists/1069479527/todos",
-    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479527/comments"
+    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479527/comments",
+    "can_move": true,
+    "can_archive_or_trash": true,
+    "can_share_publicly": true
   },
   {
     "id": 1069479530,
@@ -149,7 +155,10 @@ _Optional query parameters_:
     "group_position_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/groups/1069479530/position.json",
     "todos_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/1069479530/todos.json",
     "app_todos_url": "https://3.basecamp.com/195539477/buckets/2085958502/todolists/1069479530/todos",
-    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479530/comments"
+    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479530/comments",
+    "can_move": true,
+    "can_archive_or_trash": true,
+    "can_share_publicly": true
   }
 ]
 ```
@@ -167,6 +176,8 @@ To-do list groups can be read in exactly the same way as to-do lists. The only d
 include a groups_url in its response, while a group will have a group_position_url
 
 * `GET /todolists/3.json` will return the to-do list group with an ID of `3`.
+
+Like a to-do list, a group has `can_move`, `can_archive_or_trash` and `can_share_publicly`, the actions of its menu in Basecamp that the current user can use. A group has no `archived_todos_count` or `archived_groups_count`, as Basecamp's group menu has no link to an archive.
 
 ###### Example JSON Response
 <!-- START GET /todolists/3.json -->
@@ -234,7 +245,10 @@ include a groups_url in its response, while a group will have a group_position_u
   "group_position_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/groups/1069479527/position.json",
   "todos_url": "https://3.basecampapi.com/195539477/buckets/2085958502/todolists/1069479527/todos.json",
   "app_todos_url": "https://3.basecamp.com/195539477/buckets/2085958502/todolists/1069479527/todos",
-  "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479527/comments"
+  "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958502/recordings/1069479527/comments",
+  "can_move": true,
+  "can_archive_or_trash": true,
+  "can_share_publicly": true
 }
 ```
 <!-- END GET /todolists/3.json -->
@@ -256,7 +270,7 @@ This endpoint will return `201 Created` with the current JSON representation of 
 
 ```json
 {
-  "name": "The Spencer Davis Group",
+  "name": "The Spencer Davis Group"
 }
 ```
 
@@ -268,12 +282,44 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/j
   https://3.basecampapi.com/$ACCOUNT_ID/todolists/2/groups.json
 ```
 
+Update a to-do list group
+-------------------------
+
+* `PUT /buckets/1/todolists/2/groups/3.json` changes the color, and optionally the name, of the group with ID `3` in the to-do list with ID `2`. This endpoint has no flat route.
+
+_Optional parameters_:
+
+* `color` of the group. Available values: `[ white red orange yellow green blue aqua purple gray pink brown ]`. Omitting it, or sending `""`, clears the color, so send the current one to keep it.
+* `name` of the group. Sending a name clears the group's description. To rename a group and keep its description, [update it as a to-do list](todolists.md#update-a-to-do-list) instead, which leaves its color alone.
+
+This endpoint will return `200 OK` with the current JSON representation of the group if the update was a success. See the [Get a to-do list group](#get-a-to-do-list-group) endpoint for more info on the payload. It returns `422 Unprocessable Entity` if the color isn't one of the available values.
+
+###### Example JSON Request
+
+```json
+{
+  "color": "green"
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"color":"green"}' -X PUT \
+  https://3.basecampapi.com/$ACCOUNT_ID/buckets/1/todolists/2/groups/3.json
+```
+
 Reposition a to-do list group
 -----------------------------
 
 * `PUT /todolists/groups/3/position.json` allows changing the position of the to-do list group with an ID of `3`.
 
 **Required parameters**: `position` greater than or equal to one.
+
+_Optional parameters_:
+
+* `parent_id` - the ID of another to-do list in the same project to move the group into. Returns `422 Unprocessable Entity` if it isn't a to-do list. An archived to-do list returns `204 No Content`, but the group doesn't move.
 
 This endpoint will return `204 No Content` if the update was a success.
 
@@ -293,6 +339,54 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/j
   https://3.basecampapi.com/$ACCOUNT_ID/todolists/groups/3/position.json
 ```
 
+Turn a group into a to-do list
+------------------------------
+
+* `PUT /todosets/todolists/3/position.json` with the project's to-do set as `parent_id` takes the group with an ID of `3` out of its to-do list and makes it a to-do list of its own, with its to-dos. It keeps its ID.
+
+This is [Reposition a to-do list](todolists.md#reposition-a-to-do-list), which accepts a group too, so `position` and `show_completed` work as they do there.
+
+**Required parameters**:
+
+* `parent_id` - the ID of the project's to-do set. It's the `id` of the `parent` of the to-do list the group is in.
+* `position` - where the new list goes among the to-do set's lists, greater than or equal to one.
+
+This endpoint will return `204 No Content` if the update was a success. An archived or trashed group also returns `204 No Content`, but stays in its to-do list. It returns `403 Forbidden` if the current user can't move the group, which is when its `can_move` is `false`.
+
+###### Example JSON Request
+
+```json
+{
+  "parent_id": 2,
+  "position": 1
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"parent_id":2,"position":1}' -X PUT \
+  https://3.basecampapi.com/$ACCOUNT_ID/todosets/todolists/3/position.json
+```
+
+Ungroup a to-do list group
+--------------------------
+
+* `DELETE /todolists/2/groups/3.json?ungroup=true` will move every to-do in the group with ID `3`, completed ones included, into the to-do list with ID `2` that holds it, and trash the group. If the group has comments it's kept, empty, so they aren't lost. Returns `204 No Content`.
+
+_Optional parameters_:
+
+* `parent_id` - the ID of another to-do list or group in the same project to move the to-dos into instead. Naming the group itself, a list inside it, or another list or group that isn't active returns `422 Unprocessable Entity`, and nothing moves.
+
+Without `ungroup`, the same request archives the group with its to-dos, or trashes it with `status=trashed`. To archive or trash a group, prefer the [recording status endpoints](recordings.md#archive-a-recording), which work for any recording.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X DELETE "https://3.basecampapi.com/$ACCOUNT_ID/todolists/2/groups/3.json?ungroup=true"
+```
+
 Legacy project-scoped routes
 -----------------------------
 
@@ -302,5 +396,6 @@ The following project-scoped routes are still supported and will remain availabl
 * `GET /buckets/1/todolists/3.json` → [Get a to-do list group](#get-to-do-list-group)
 * `POST /buckets/1/todolists/2/groups.json` → [Create a to-do list group](#create-a-to-do-list-group)
 * `PUT /buckets/1/todolists/groups/3/position.json` → [Reposition a to-do list group](#reposition-a-to-do-list-group)
+* `DELETE /buckets/1/todolists/2/groups/3.json?ungroup=true` → [Ungroup a to-do list group](#ungroup-a-to-do-list-group)
 
 [pagination]: ../README.md#pagination
