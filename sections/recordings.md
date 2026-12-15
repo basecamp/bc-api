@@ -116,7 +116,7 @@ _Optional parameters_:
 
 * `parent_id` - when moving into a `vault`, the ID of a folder inside it to put the recording in.
 
-Returns `201 Created` with the filing, and its URL in the `Location` header. Returns `403 Forbidden` if the recording can't be moved on its own (see below) or the current user isn't allowed to move it, `404 Not Found` if the destination isn't one the current user can move it into, `422 Unprocessable Entity` if the move can't start, such as when the recording is already being moved or the destination can't take it, and `400 Bad Request` if neither destination parameter is given.
+Returns `201 Created` with the filing, and its URL in the `Location` header. Returns `403 Forbidden` if the recording can't be moved on its own (see below) or the current user isn't allowed to move it, or it's a tool and the current user isn't allowed to change the destination project's tools, `404 Not Found` if the destination isn't one the current user can move it into, `422 Unprocessable Entity` if the move can't start, such as when the recording is already being moved or the destination can't take it, and `400 Bad Request` if neither destination parameter is given.
 
 Only the recordings listed above, and the dock tools, move on their own. Everything else moves only along with its parent and returns `403 Forbidden`: comments, attachments, card steps, check-in answers, hill chart updates, external links, card table columns that every card table has (Triage, Not now, Done and On hold), and anything outside a tool, such as client correspondence and approvals. To move one, move the recording or tool it belongs to.
 
@@ -176,7 +176,7 @@ _Optional parameters_:
 
 * `include_comments` - copy the recording's comments too. Defaults to `false`.
 
-Returns `201 Created` with the filing, and its URL in the `Location` header. Returns `403 Forbidden` if the recording can't be copied on its own, `404 Not Found` if the destination isn't one the current user can copy it into, `422 Unprocessable Entity` if the copy can't start, such as when the recording is being moved or the destination can't take it, and `400 Bad Request` if neither destination parameter is given.
+Returns `201 Created` with the filing, and its URL in the `Location` header. Returns `403 Forbidden` if the recording can't be copied on its own, or it's a tool and the current user isn't allowed to change the destination project's tools, `404 Not Found` if the destination isn't one the current user can copy it into, `422 Unprocessable Entity` if the copy can't start, such as when the recording is being moved or the destination can't take it, and `400 Bad Request` if neither destination parameter is given.
 
 A copy is not safe to retry blindly, since each request makes another copy. Check the first filing's status before trying again.
 

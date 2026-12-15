@@ -86,6 +86,7 @@ Get uploads
     "filename": "company-logo.png",
     "download_url": "https://3.basecampapi.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
     "app_download_url": "https://storage.3.basecamp.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
+    "color": null,
     "width": 164,
     "height": 39
   }
@@ -102,6 +103,8 @@ Get an upload
 -------------
 
 * `GET /uploads/2.json` will return the upload with an ID of `2`.
+
+`color` is the color label set on the upload in Basecamp's Docs & Files: one of `white`, `red`, `orange`, `yellow`, `green`, `blue`, `aqua`, `purple`, `gray`, `pink` or `brown`, or `null`. Both `null` and `white` mean no label. Lists of uploads carry it too.
 
 ###### Example JSON Response
 <!-- START GET /uploads/2.json -->
@@ -171,6 +174,7 @@ Get an upload
   "filename": "company-logo.png",
   "download_url": "https://3.basecampapi.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
   "app_download_url": "https://storage.3.basecamp.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
+  "color": null,
   "width": 164,
   "height": 39
 }

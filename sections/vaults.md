@@ -74,6 +74,7 @@ Get vaults
       "can_access_timesheet": true,
       "can_access_hill_charts": true
     },
+    "color": null,
     "documents_count": 1,
     "documents_url": "https://3.basecampapi.com/195539477/vaults/1069479520/documents.json",
     "uploads_count": 0,
@@ -94,6 +95,8 @@ Get a vault
 -----------
 
 * `GET /vaults/2.json` will return the vault with an ID of `2`.
+
+`color` is the color label set on the vault in Basecamp's Docs & Files: one of `white`, `red`, `orange`, `yellow`, `green`, `blue`, `aqua`, `purple`, `gray`, `pink` or `brown`, or `null`. Both `null` and `white` mean no label. Lists of vaults carry it too.
 
 ###### Example JSON Response
 <!-- START GET /vaults/2.json -->
@@ -144,6 +147,7 @@ Get a vault
     "can_access_timesheet": true,
     "can_access_hill_charts": true
   },
+  "color": null,
   "documents_count": 0,
   "documents_url": "https://3.basecampapi.com/195539477/vaults/1069478956/documents.json",
   "uploads_count": 0,

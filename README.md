@@ -310,7 +310,7 @@ Where Basecamp refuses an agent something a team member may do, the answer is `4
 
 The refusal has no `WWW-Authenticate` challenge, so don't treat it as an OAuth error or retry authorization. By contrast, a read-only token making a write still gets `403 Forbidden` with an `insufficient_scope` error in its `WWW-Authenticate` challenge (`Bearer`, or `DPoP` for a DPoP-bound token whose proof checks out), because there more scope would help.
 
-An agent never does account administration: Adminland, managing people and who is on a project, invitation links, creating projects or listing templates, and trashing, archiving or restoring a project or template. Assigning, subscribing or mentioning someone who may join an all-access project still adds them to it, as it does for any team member, but copying a template that would put the people it names on the project is refused. Nor does it hold what only a user has: readings, bookmarks, drafts, pins, stars, edit locks, notification and timeline settings, out of office, and removing its avatar. And for now it doesn't export, read or change webhooks, or reset a demo account. These answer `403 Forbidden`; where the refusal is about agents rather than about a team member's own permissions, the body carries `agent_not_permitted`.
+An agent never does account administration: Adminland, managing people and who is on a project, invitation links, creating projects or listing templates, and trashing, archiving or restoring a project or template. Assigning, subscribing or mentioning someone who may join an all-access project still adds them to it, as it does for any team member, but copying a template that would put the people it names on the project is refused. Nor does it hold what only a user has: readings, bookmarks, drafts, pins, stars, edit locks, notification and timeline settings, and out of office. It does set and remove its own avatar. And for now it doesn't export, read or change webhooks, or reset a demo account. These answer `403 Forbidden`; where the refusal is about agents rather than about a team member's own permissions, the body carries `agent_not_permitted`.
 
 Where the account's Admin Pro Pack restricts a change to admins, or to admins and creators, an agent is never an admin, and it is the creator only of what it made itself.
 
@@ -387,6 +387,7 @@ API endpoints
 - [My bookmarks](sections/my_bookmarks.md#my-bookmarks)
 - [My notes](sections/my_notes.md#my-notes)
 - [My notifications](sections/my_notifications.md#my-notifications)
+- [My schedule](sections/my_schedule.md#my-schedule)
 - [Out of office](sections/out_of_office.md#out-of-office)
 - [People](sections/people.md#people)
 - [Pings](sections/pings.md#pings)

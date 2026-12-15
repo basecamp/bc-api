@@ -366,7 +366,7 @@ Create a to-do list from a template
 * `template_recording_id` - the ID of a to-do list in the template library.
 * `destination_project_id` - the ID of the [project](projects.md) to copy into. The to-do list lands in its to-do set.
 
-A `destination_parent_id` naming the to-do set is accepted instead, for callers that already have one.
+A `destination_parent_id` naming a to-do set is accepted instead, for callers that already have one. Passing the ID of a project's dock creates a new [to-do set](todosets.md) tool on the project (or enables its lone empty disabled one) with the copied list inside it; this requires permission to edit the project.
 
 ###### Example JSON Request
 

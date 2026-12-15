@@ -16,6 +16,10 @@ Get comments
 
 * `GET /recordings/3/comments.json` will return a [paginated list][pagination] of active comments for the recording with ID of `3`.
 
+Comments are oldest first by `created_at`, then by ID. A copied or moved comment keeps the `created_at` of the original, so its ID doesn't tell you where it falls.
+
+Each comment in the list carries `boosts`, all of its boosts, oldest first, with the same fields as in [Get boosts](boosts.md#get-boosts). The array is not paginated, and it is empty when the comment has no boosts. Only this list has `boosts`; other responses that return a comment have `boosts_count` and `boosts_url` only.
+
 ###### Example JSON Response
 <!-- START GET /recordings/3/comments.json -->
 ```json
@@ -32,8 +36,6 @@ Get comments
     "url": "https://3.basecampapi.com/195539477/buckets/2085958505/comments/1069479843.json",
     "app_url": "https://3.basecamp.com/195539477/buckets/2085958505/messages/1069479842#__recording_1069479843",
     "bookmark_url": "https://3.basecampapi.com/195539477/my/bookmarks/BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiLmdpZDovL2JjMy9SZWNvcmRpbmcvMTA2OTQ3OTg0Mz9leHBpcmVzX2luBjsAVEkiCHB1cgY7AFRJIg1yZWFkYWJsZQY7AFQ=--9f3559acc7461447eef3e63c725cbaf42f909e88.json",
-    "boosts_count": 0,
-    "boosts_url": "https://3.basecampapi.com/195539477/buckets/2085958505/recordings/1069479843/boosts.json",
     "parent": {
       "id": 1069479842,
       "title": "We won Leto!",
@@ -70,6 +72,9 @@ Get comments
       "can_access_timesheet": true,
       "can_access_hill_charts": true
     },
+    "boosts_count": 0,
+    "boosts_url": "https://3.basecampapi.com/195539477/buckets/2085958505/recordings/1069479843/boosts.json",
+    "boosts": [],
     "content": "Yeah! Great job everyone! Super excited to get going!",
     "content_attachments": []
   }
@@ -87,6 +92,14 @@ Get a comment
 -------------
 
 * `GET /comments/2.json` will return the comment with an ID of `2`.
+
+A reply to another comment also has:
+
+* `original_id` - the ID of the comment it quotes.
+* `excerpt` - the part of that comment the reply quotes, when it quotes only a part. Show it instead of the quoted comment's `content`.
+* `original` - the quoted comment: `id`, `status`, `created_at`, `url`, `app_url`, `creator` (`id`, `name` and `avatar_url`), `content` and `content_attachments`. It never has its own `original`. It is left out when the quoted comment is in the trash or deleted; show that the original comment was deleted, with the `excerpt` if there is one.
+
+A comment that isn't a reply has none of these keys. Lists of comments have them too.
 
 ###### Example JSON Response
 <!-- START GET /comments/2.json -->
@@ -163,6 +176,11 @@ Create a comment
 * `POST /recordings/3/comments.json` publishes a comment under the recording with an ID of `3`.
 
 **Required parameters**: `content` as the body of the comment. See our [Rich text guide][rich] for what HTML tags are allowed.
+
+_Optional parameters_:
+
+* `original_id` - the ID of another comment on the same recording, to post this one as a reply to it. Any other ID returns `404 Not Found` and posts nothing.
+* `excerpt` - the part of that comment's text the reply quotes, as plain text.
 
 Note: All people who are subscribed to the recording will be notified when the comment is posted.
 

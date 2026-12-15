@@ -23,6 +23,8 @@ Get a Google document
 * `GET /google_documents/2.json` will return the [Google document][google_documents] with
   an ID of `2`.
 
+`color` is the color label set on the Google document in Basecamp's Docs & Files: one of `white`, `red`, `orange`, `yellow`, `green`, `blue`, `aqua`, `purple`, `gray`, `pink` or `brown`, or `null`. Both `null` and `white` mean no label. Search results carry it too.
+
 ###### Example JSON Response
 <!-- START GET /google_documents/2.json -->
 ```json
@@ -86,7 +88,8 @@ Get a Google document
   },
   "description": "<div dir=\"auto\">Quarterly roadmap document</div>",
   "description_attachments": [],
-  "document_type": "doc"
+  "document_type": "doc",
+  "color": null
 }
 ```
 <!-- END GET /google_documents/2.json -->
@@ -203,7 +206,8 @@ A successful create returns `201 Created` with the new Google document's JSON sh
   },
   "description": "<div dir=\"auto\">Quarterly roadmap document</div>",
   "description_attachments": [],
-  "document_type": "doc"
+  "document_type": "doc",
+  "color": null
 }
 ```
 <!-- END POST /buckets/1/vaults/3/google_documents.json -->
@@ -309,7 +313,8 @@ Returns `200 OK` with the updated Google document's JSON shape:
   },
   "description": "<div dir=\"auto\">Quarterly roadmap with revised scope</div>",
   "description_attachments": [],
-  "document_type": "doc"
+  "document_type": "doc",
+  "color": null
 }
 ```
 <!-- END PUT /buckets/1/google_documents/2.json -->

@@ -1,6 +1,8 @@
 Message Types
 =============
 
+Message types belong to a project's message board. In a project without an active message board, every endpoint here returns `404 Not Found`.
+
 Endpoints:
 
 - [Get message types](#get-message-types)

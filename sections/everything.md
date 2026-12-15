@@ -15752,6 +15752,7 @@ Two optional query parameters narrow the list:
     "filename": "company-logo.png",
     "download_url": "https://3.basecampapi.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
     "app_download_url": "https://storage.3.basecamp.com/195539477/buckets/2085958505/uploads/1069480281/download/company-logo.png",
+    "color": null,
     "width": 164,
     "height": 39
   },

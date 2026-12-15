@@ -144,8 +144,9 @@ name and email remain **not** for identifying users within Basecamp (use the
 [Get person][people] endpoints) — plus a few additions:
 
 - Each account also carries a `resource` indicator (`urn:bc:account:<id>`,
-  RFC 8707). Pass it as the `resource` parameter when requesting a token
-  scoped to that account.
+  RFC 8707). Basecamp's own OAuth server accepts it as the `resource`
+  parameter and issues a token scoped to that account. Launchpad ignores
+  `resource`: a Launchpad-issued token covers every account the user holds.
 - `scope` is present for every Basecamp-issued token — OAuth and personal
   access tokens alike. Legacy Launchpad-issued tokens predate scopes, so a
   missing `scope` is not an error.

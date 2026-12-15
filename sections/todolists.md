@@ -17,6 +17,8 @@ Get to-do lists
 
 To get the to-do set ID for a project, see the [Get to-do set][todoset] endpoint.
 
+Each to-do list tells you what the current user can do with it, as its menu in Basecamp does. `can_move` is true when they can move it, `can_archive_or_trash` when they can archive it or put it in the trash, and `can_share_publicly` when they can get a public link to it. These fields answer for the user only, not for the recording's `status`. Basecamp also looks at `status`: it offers Move only when the recording isn't in the trash, and a public link only when it's active. It offers Archive and Trash only when `inherits_status` is true: Archive when the recording isn't archived, and Trash when it isn't in the trash. A to-do list also has `archived_todos_count` and `archived_groups_count`: the to-dos and the groups that were archived in it.
+
 _Optional query parameters_:
 
 * `status` - when set to `archived` or `trashed`, will return archived or trashed to-do lists that are in this to-do set.
@@ -90,9 +92,14 @@ _Optional query parameters_:
     "name": "Strategy ideas",
     "color": null,
     "groups_url": "https://3.basecampapi.com/195539477/buckets/2085958505/todolists/1069480012/groups.json",
+    "archived_todos_count": 0,
+    "archived_groups_count": 0,
     "todos_url": "https://3.basecampapi.com/195539477/buckets/2085958505/todolists/1069480012/todos.json",
     "app_todos_url": "https://3.basecamp.com/195539477/buckets/2085958505/todolists/1069480012/todos",
-    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958505/recordings/1069480012/comments"
+    "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958505/recordings/1069480012/comments",
+    "can_move": true,
+    "can_archive_or_trash": true,
+    "can_share_publicly": true
   }
 ]
 ```
@@ -108,6 +115,8 @@ Get a to-do list
 ----------------
 
 * `GET /todolists/2.json` will return the to-do list with an ID of `2`.
+
+The to-do list tells you what the current user can do with it, as its menu in Basecamp does. `can_move` is true when they can move it, `can_archive_or_trash` when they can archive it or put it in the trash, and `can_share_publicly` when they can get a public link to it. These fields answer for the user only, not for the recording's `status`. Basecamp also looks at `status`: it offers Move only when the recording isn't in the trash, and a public link only when it's active. It offers Archive and Trash only when `inherits_status` is true: Archive when the recording isn't archived, and Trash when it isn't in the trash. It also has `archived_todos_count` and `archived_groups_count`: the to-dos and the groups that were archived in it.
 
 ###### Example JSON Response
 <!-- START GET /todolists/2.json -->
@@ -177,9 +186,14 @@ Get a to-do list
   "name": "Background and research",
   "color": "blue",
   "groups_url": "https://3.basecampapi.com/195539477/buckets/2085958505/todolists/1069479863/groups.json",
+  "archived_todos_count": 0,
+  "archived_groups_count": 0,
   "todos_url": "https://3.basecampapi.com/195539477/buckets/2085958505/todolists/1069479863/todos.json",
   "app_todos_url": "https://3.basecamp.com/195539477/buckets/2085958505/todolists/1069479863/todos",
-  "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958505/recordings/1069479863/comments"
+  "comments_app_url": "https://3.basecamp.com/195539477/buckets/2085958505/recordings/1069479863/comments",
+  "can_move": true,
+  "can_archive_or_trash": true,
+  "can_share_publicly": true
 }
 ```
 <!-- END GET /todolists/2.json -->
@@ -201,6 +215,7 @@ _Optional parameters_:
 
 * `description` containing information about the to-do list. See our [Rich text guide][rich] for what HTML tags are allowed.
 * `visible_to_clients` - top-level boolean. When the project has clients enabled, whether the to-do list is visible to them. Defaults to `false` (team callers creating directly under the docked tool); a **client** caller always creates client-visible records. See [Client visibility][client_visibility] to change it after creation.
+* `track_todolist` - top-level boolean. `true` tracks the new to-do list on the project's [hill chart][hill_charts]. Defaults to `false`. It's ignored when you can't access the project's hill chart.
 
 This endpoint will return `201 Created` with the current JSON representation of the to-do list if the creation was a success. See the [Get a to-do list](#get-a-to-do-list) endpoint for more info on the payload.
 
@@ -235,6 +250,10 @@ This endpoint will return `200 OK` with the current JSON representation of the t
 
 * `description` containing information about the to-do list. See our [Rich text guide][rich] for what HTML tags are allowed.
 
+_Optional parameters_:
+
+* `track_todolist` - top-level boolean. `true` tracks the to-do list on the project's [hill chart][hill_charts] and `false` stops tracking it. Unlike the parameters above, omitting it changes nothing. It's ignored when you can't access the project's hill chart, and for a to-do list group.
+
 ###### Example JSON Request
 
 ```json
@@ -264,7 +283,12 @@ This endpoint will return `204 No Content` if the repositioning was a success.
 
 **Required parameters**: `position` greater than or equal to one.
 
-The `position` counts only the to-do set's incomplete to-do lists; completed lists are not counted. A `position` of `1` moves the list above all other incomplete lists.
+Without `show_completed`, the `position` counts only the to-do set's incomplete to-do lists; completed lists are not counted. A `position` of `1` moves the list above all other incomplete lists.
+
+_Optional parameters_:
+
+* `show_completed` - `true` to count every to-do list, completed ones included. Send it when the positions you work from include completed lists, or the list will land lower than you asked. Defaults to `false`.
+* `parent_id` - the ID of the project's to-do set, or of a to-do list in the same project to move the list into as a group. Returns `422 Unprocessable Entity` for any other ID, for a to-do list group, and for a to-do list when the list being moved has groups of its own. An archived to-do list returns `204 No Content`, but nothing moves.
 
 ###### Example JSON Request
 
@@ -300,3 +324,4 @@ The following project-scoped routes are still supported and will remain availabl
 [todos]: todos.md#to-dos
 [rich]: rich_text.md
 [client_visibility]: client_visibility.md
+[hill_charts]: hill_charts.md

@@ -5,6 +5,7 @@ Endpoints:
 
 - [Get all people](#get-all-people)
 - [Get people on a project](#get-people-on-a-project)
+- [Get people to mention or assign on a project](#get-people-to-mention-or-assign-on-a-project)
 - [Update who can access a project](#update-who-can-access-a-project)
 - [Join a project](#join-a-project)
 - [Enroll people](#enroll-people)
@@ -14,6 +15,8 @@ Endpoints:
 - [Get person](#get-person)
 - [Get my personal info](#get-my-personal-info)
 - [Update my personal info](#update-my-personal-info)
+- [Update my avatar](#update-my-avatar)
+- [Remove my avatar](#remove-my-avatar)
 - [Get my preferences](#get-my-preferences)
 - [Update my preferences](#update-my-preferences)
 
@@ -83,6 +86,76 @@ See the [Get all people](#get-all-people) endpoint for an example of the JSON re
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/projects/1/people.json
 ```
 
+Get people to mention or assign on a project
+--------------------------------------------
+
+* `GET /autocompletables/buckets/1/people.json` will return the people who can be mentioned or assigned work on the project with an ID of `1`. It's the list behind Basecamp's pickers for mentions and assignees.
+
+On a project open to everyone, or to all employees, the list includes the people who could join it and haven't yet. [Get people on a project](#get-people-on-a-project) returns only those already on it. Agents are listed only once they're on the project.
+
+The list is for the project as a whole, not for one item in it. For an item that clients can't see, ask for `people_scope=team_users`: a client assigned to it is left off.
+
+It returns `404 Not Found` if the current user doesn't have access to the project, or `403 Forbidden` with the URL to [join it](#join-a-project) if they're an owner who isn't on an `invite` project yet. If the project is open to them and they haven't joined it, reading this list [joins them to it](#join-a-project), as reading the project does.
+
+_Optional parameters_:
+
+* `people_scope` - `users` for everyone, clients included, or `team_users` to leave out clients. Defaults to `users`.
+* `include_groups` - set to `true` to follow the people with the account's groups that have someone among them.
+* `exclude_agents` - set to `true` to leave out [agents](../README.md#person-types).
+* `mentionable` - set to `true` when picking people to mention. It returns an empty list on a project template, where mentions aren't allowed.
+
+Each entry has a `type`:
+
+* `person` - `value` is the person's ID. `mentionable` carries what a [mention](rich_text.md#inserting-a-mention) of them needs. `out_of_office`, present when they're out, gives `start_date`, `end_date` and `back_on_date` as short, display-ready dates with no year (`"Jun 03"`), not ISO 8601.
+* `group` - a group of people, with only `value`, `name` and `avatar_url` beside its type. `value` is the comma-separated IDs of its people who are in this list, and `name` ends with their count: `"Programmers (3)"`.
+
+###### Example JSON Response
+<!-- START GET /autocompletables/buckets/1/people.json -->
+```json
+[
+  {
+    "type": "person",
+    "value": 1049715913,
+    "name": "Victor Cooper",
+    "client": false,
+    "agent": false,
+    "employee": true,
+    "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBMlkkT4=--5fe7b70fbee7a7f0e2e1e19df7579e5d880c753d/avatar",
+    "company_id": 1033447817,
+    "company_name": "Honcho Design",
+    "mentionable": {
+      "sgid": "BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiIGdpZDovL2JjMy9QZXJzb24vMTA0OTcxNTkxMwY7AFRJIghwdXIGOwBUSSIPYXR0YWNoYWJsZQY7AFQ=--698572e7252329cf1d526c80a1990da1adb381ae",
+      "gid": "gid://bc3/Person/1049715913",
+      "name": "Victor",
+      "type": "person"
+    }
+  },
+  {
+    "type": "person",
+    "value": 1049715938,
+    "name": "Annie Bryan",
+    "client": false,
+    "agent": false,
+    "employee": true,
+    "avatar_url": "https://3.basecampapi.com/195539477/people/BAhpBOJkkT4=--732a71fbd28ec10d9bf4466abd3588a8bea40bdb/avatar",
+    "company_id": 1033447817,
+    "company_name": "Honcho Design",
+    "mentionable": {
+      "sgid": "BAh7BkkiC19yYWlscwY6BkVUewdJIglkYXRhBjsAVEkiIGdpZDovL2JjMy9QZXJzb24vMTA0OTcxNTkzOAY7AFRJIghwdXIGOwBUSSIPYXR0YWNoYWJsZQY7AFQ=--60f891de016b11d5c1a454513ea4cefe2132fead",
+      "gid": "gid://bc3/Person/1049715938",
+      "name": "Annie",
+      "type": "person"
+    }
+  }
+]
+```
+<!-- END GET /autocompletables/buckets/1/people.json -->
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/autocompletables/buckets/1/people.json
+```
+
 Update who can access a project
 --------------------------------
 
@@ -93,6 +166,8 @@ Update who can access a project
 * `grant` - an array of people IDs.
 * `revoke` - an array of people IDs.
 * `create` - an array of new people with `name` and `email_address` properties, and optional `title` and `company_name` properties.
+
+Only team members and agents are granted here. A client's ID in `grant`, or a `create` entry whose email address belongs to a client, is skipped: the client gets no access and appears in neither `granted` nor `revoked`, so the response can be a `200 OK` with both empty. Add clients with [Add and remove clients on a project](#add-and-remove-clients-on-a-project).
 
 ###### Example JSON Request
 <!-- START PUT PAYLOAD /projects/1/people/users.json -->
@@ -482,7 +557,7 @@ Get person
 
 * `GET /people/2.json` will return the profile for the user with the given ID.
 
-When a person has [out of office][3] enabled, the response will include an `out_of_office` object with `start_date` and `end_date` in ISO 8601 format (`YYYY-MM-DD`).
+While a person is [out of office][3], the response includes an `out_of_office` object with `start_date`, `end_date` and `back_on_date` as short, display-ready dates with no year (`"Sep 01"`), not ISO 8601. Out of office that's scheduled for later isn't included. For full dates, or to see it ahead of time, use [Get out of office][3].
 
 ###### Example JSON Response
 <!-- START GET /people/2.json -->
@@ -554,6 +629,13 @@ Update my personal info
 * `time_zone_name` - the user's time zone (e.g. `America/Chicago`).
 * `first_week_day` - the first day of the week (`0` for Sunday, `1` for Monday).
 * `time_format` - time display format.
+* `avatar` - a new profile photo. [Update my avatar](#update-my-avatar) is the simpler way to
+  change it. Here it can't go in a JSON body: send the request as
+  `multipart/form-data` with the image file in the `person[avatar]` field, alongside any other
+  fields as `person[name]`, `person[title]` and so on, as in the example below. Send a PNG, JPEG,
+  GIF, WebP, AVIF or HEIC image. An avatar that isn't a file (a string such as an
+  `attachable_sgid` or a URL, a JSON object, or an `avatar` outside `person`) gets
+  `422 Unprocessable Entity` with an `error` message, and nothing is changed.
 
 This endpoint will return `204 No Content` if the update was a success. Returns `422 Unprocessable Entity` if the update fails (e.g. the email address is already in use).
 
@@ -573,6 +655,57 @@ This endpoint will return `204 No Content` if the update was a success. Returns 
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
   -d '{"name":"Victor Cooper","title":"Chief Strategist"}' -X PUT \
   https://3.basecampapi.com/$ACCOUNT_ID/my/profile.json
+```
+
+###### Upload an avatar
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X PUT \
+  -F "person[avatar]=@avatar.png;type=image/png" \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/profile.json
+```
+
+
+Update my avatar
+----------------
+
+* `PUT /my/avatar.json` will upload or replace the current user's profile photo. An agent's token
+  sets the agent's own avatar, as its settings page in Basecamp does.
+
+Avatars use direct multipart file upload rather than the standard two-stage `/attachments` flow used elsewhere in the API.
+
+**Required parameters**:
+
+* `avatar` - the image file, sent as a multipart form upload. Accepted formats: PNG, JPEG, GIF,
+  WebP, AVIF, HEIF, HEIC. Returns `422 Unprocessable Entity` with an `error` message, and leaves the
+  photo as it was, when the file is missing, isn't a file upload (a string such as an
+  `attachable_sgid` or a URL, or anything in a JSON body), or isn't one of those formats.
+
+Returns `204 No Content` on success.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -X PUT \
+  -F "avatar=@avatar.png;type=image/png" \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/avatar.json
+```
+
+Remove my avatar
+----------------
+
+* `DELETE /my/avatar.json` will remove the current user's profile photo, leaving their initials in
+  its place. An agent's token removes the agent's own avatar.
+
+Returns `204 No Content` on success.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -X DELETE \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/avatar.json
 ```
 
 

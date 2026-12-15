@@ -7,6 +7,7 @@ Endpoints:
 - [Get a schedule entry](#get-a-schedule-entry)
 - [Create a schedule entry](#create-a-schedule-entry)
 - [Update a schedule entry](#update-a-schedule-entry)
+- [Update a schedule entry occurrence](#update-a-schedule-entry-occurrence)
 - [Trash a schedule entry][trash]
 
 Get schedule entries
@@ -331,7 +332,7 @@ Update a schedule entry
 
 * `PUT /schedule_entries/2.json` allows changing of the schedule entry with an ID of `2`.
 
-Clients may change any of the required or optional parameters as listed in the [Create a schedule entry](#create-a-schedule-entry) endpoint. That includes adding a `recurrence_schedule` to make a non-recurring entry recur. An entry that already recurs can't be changed through this endpoint, though: it redirects to the entry's first occurrence, like [Get a schedule entry](#get-a-schedule-entry) does.
+Clients may change any of the required or optional parameters as listed in the [Create a schedule entry](#create-a-schedule-entry) endpoint. That includes adding a `recurrence_schedule` to make a non-recurring entry recur. An entry that already recurs can't be changed through this endpoint, though: it redirects to the entry's first occurrence, like [Get a schedule entry](#get-a-schedule-entry) does. Change it through [Update a schedule entry occurrence](#update-a-schedule-entry-occurrence) instead.
 
 This endpoint will return `200 OK` with the current JSON representation of the schedule entry if the update was a success. See the [Get a schedule entry](#get-a-schedule-entry) endpoint for more info on the payload.
 
@@ -361,6 +362,60 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/j
 ```
 
 
+Update a schedule entry occurrence
+----------------------------------
+
+* `PUT /schedule_entries/2/occurrences/20190218.json` changes the occurrence happening on `2019-02-18` of the recurring schedule entry with an ID of `2`. The occurrence is its date as `YYYYMMDD`. It'll return 404 for invalid occurrences. For an entry that doesn't recur it redirects to the entry, which is what's left of a series once a change leaves it with a single occurrence: change that entry through [Update a schedule entry](#update-a-schedule-entry).
+
+This is how a recurring entry is changed. It takes these parameters from [Create a schedule entry](#create-a-schedule-entry): `summary`, `starts_at`, `ends_at`, `description`, `participant_ids`, `all_day`, `url`, `highlighted`, `recurrence_schedule`, and `recurs_until`. Plus:
+
+* `apply_edits_to_future` - when sent with any value other than `false`, `null`, or an empty string, the change applies to this occurrence and every one after it. Otherwise it applies to this occurrence alone.
+
+`status`, `notify`, and `subscriptions` are ignored, and the entries a change makes keep the series' status and client visibility. `visible_to_clients` only decides who can be a participant: with `false`, clients in `participant_ids` are left out. Participants are subscribed to what the change applies to, and for a change to this occurrence and every one after it they become its only subscribers.
+
+A change splits the series rather than rewriting it, so occurrences before this one keep their old details:
+
+* **This occurrence alone:** the occurrence becomes an entry of its own that doesn't recur. The original entry stops recurring the day before it, and a new recurring entry continues the series from the next occurrence on, if there is one. Any `recurrence_schedule` in the request is ignored.
+* **This occurrence and every one after it:** the original entry stops recurring the day before it, and a new entry carries the series on from this occurrence with the change applied. Send the `recurrence_schedule` the series should have from here on; leave it out and the new entry doesn't recur. Later occurrences that no longer fall on the new schedule are trashed, or archived if they have comments.
+
+Changing the first occurrence changes the original entry itself instead of stopping it, so its ID stays the same. Otherwise the entries before and after the change have different IDs, and an occurrence's comments move with it to whichever entry holds it now.
+
+`starts_at` and `ends_at` are required. Unlike [Update a schedule entry](#update-a-schedule-entry), every other attribute you omit is cleared, including `participant_ids`, `url`, and `highlighted`. Send the full set you want the entry to have, which you can read from [Get a schedule entry](#get-a-schedule-entry) through the occurrence.
+
+This endpoint will return `200 OK` with the JSON representation of the entry the changed occurrence now belongs to: the new non-recurring entry for a change to this occurrence alone, or the recurring entry for a change to it and every one after it. See the [Get a schedule entry](#get-a-schedule-entry) endpoint for more info on the payload.
+
+###### Example JSON Request
+
+```json
+{
+  "summary": "Weekly sync, moved to Tuesday",
+  "starts_at": "2019-02-19T15:00:00Z",
+  "ends_at": "2019-02-19T16:00:00Z",
+  "participant_ids": [1049715913]
+}
+```
+
+###### Example JSON Request (this and every later occurrence)
+
+```json
+{
+  "summary": "Fortnightly sync",
+  "starts_at": "2019-02-18T15:00:00Z",
+  "ends_at": "2019-02-18T16:00:00Z",
+  "participant_ids": [1049715913],
+  "recurrence_schedule": { "frequency": "every_other_week" },
+  "apply_edits_to_future": true
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"summary":"Fortnightly sync","starts_at":"2019-02-18T15:00:00Z","ends_at":"2019-02-18T16:00:00Z","recurrence_schedule":{"frequency":"every_other_week"},"apply_edits_to_future":true}' -X PUT \
+  https://3.basecampapi.com/$ACCOUNT_ID/schedule_entries/2/occurrences/20190218.json
+```
+
 Legacy project-scoped routes
 -----------------------------
 
@@ -370,6 +425,7 @@ The following project-scoped routes are still supported and will remain availabl
 * `GET /buckets/1/schedule_entries/2.json` → [Get a schedule entry](#get-a-schedule-entry)
 * `POST /buckets/1/schedules/3/entries.json` → [Create a schedule entry](#create-a-schedule-entry)
 * `PUT /buckets/1/schedule_entries/2.json` → [Update a schedule entry](#update-a-schedule-entry)
+* `PUT /buckets/1/schedule_entries/2/occurrences/20190218.json` → [Update a schedule entry occurrence](#update-a-schedule-entry-occurrence)
 
 [trash]: recordings.md#trash-a-recording
 [pagination]: ../README.md#pagination

@@ -25,6 +25,8 @@ Get a cloud file
 
 * `GET /cloud_files/2.json` will return the [cloud file][cloud_files] with an ID of `2`.
 
+`color` is the color label set on the cloud file in Basecamp's Docs & Files: one of `white`, `red`, `orange`, `yellow`, `green`, `blue`, `aqua`, `purple`, `gray`, `pink` or `brown`, or `null`. Both `null` and `white` mean no label. Search results carry it too.
+
 ###### Example JSON Response
 <!-- START GET /cloud_files/2.json -->
 ```json
@@ -96,7 +98,8 @@ Get a cloud file
       "(.*?\\.)?dropbox\\.com(\\/.*)?"
     ],
     "supporting_text": "a file or folder on Dropbox"
-  }
+  },
+  "color": null
 }
 ```
 <!-- END GET /cloud_files/2.json -->
@@ -221,7 +224,8 @@ A successful create returns `201 Created` with the new cloud file's JSON shape:
       "(.*?\\.)?dropbox\\.com(\\/.*)?"
     ],
     "supporting_text": "a file or folder on Dropbox"
-  }
+  },
+  "color": null
 }
 ```
 <!-- END POST /buckets/1/vaults/3/cloud_files.json -->
@@ -335,7 +339,8 @@ Returns `200 OK` with the updated cloud file's JSON shape:
       "(.*?\\.)?dropbox\\.com(\\/.*)?"
     ],
     "supporting_text": "a file or folder on Dropbox"
-  }
+  },
+  "color": null
 }
 ```
 <!-- END PUT /buckets/1/cloud_files/2.json -->
