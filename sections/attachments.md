@@ -20,7 +20,15 @@ Create an attachment
 
 **Required URI query parameters**: `name` as the file name.
 
-This endpoint will return `201 Created` with the attachment's `attachable_sgid` in the JSON representation.
+This endpoint will return `201 Created` with the attachment in the JSON representation:
+
+* `attachable_sgid` - the handle to embed the attachment by in rich text. `sgid` is the same value.
+* `status_url` - where to [poll its preview status](#poll-an-attachments-preview-status).
+* `byte_size`, `content_type`, `filename`, and `width` and `height` in pixels when Basecamp knows them (an image's, and often a video's or PDF's), `null` otherwise.
+* `key` - the file's key, which its `download_url`, `preview_url` and `thumbnail_url` are built on.
+* `download_url` - where to [download the file](../README.md#downloading-files).
+* `previewable` - whether Basecamp shows the file as a preview image.
+* `preview_url` and `thumbnail_url` - the preview image, full size and card size. While a PDF's or video's preview is still being generated, `processing_preview` is `true`.
 
 ###### Example JSON Response
 <!-- START POST /attachments.json -->
@@ -154,7 +162,7 @@ Poll an attachment's preview status
 
 A PDF or video gets a preview image after its file is uploaded, usually within seconds and sometimes within minutes. Poll this URL to learn when to stop waiting for it:
 
-* `200 OK`, with the attachment's `attachable_sgid` and an `ETag`, means the preview is still being generated. Poll again later.
+* `200 OK`, with the attachment as [creating it](#create-an-attachment) returns it and an `ETag`, means the preview is still being generated. Poll again later.
 * `304 Not Modified` answers a request whose `If-None-Match` matches that `ETag`. Nothing has changed: the preview is still being generated.
 * `403 Forbidden` means stop polling. The preview is ready, or the attachment is already used in rich text, or 5 minutes have passed since its file was uploaded, or its file was never uploaded.
 

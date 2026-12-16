@@ -15,7 +15,11 @@ Get my upcoming schedule
 * `window_starts_on` - the start date of the window (ISO 8601, `YYYY-MM-DD`)
 * `window_ends_on` - the end date of the window (ISO 8601, `YYYY-MM-DD`)
 
-A missing date, or one that can't be read as a date, answers `400 Bad Request`, as for the report.
+**Optional query parameters**:
+
+* `time_zone` - an IANA time zone name, such as `America/Chicago`. The window then opens at midnight on `window_starts_on` and closes at the end of `window_ends_on` in that zone, rather than in UTC. It decides only which timed entries and occurrences are in the window, not how their times are given. All-day entries, to-dos, cards and steps are in it by their dates, whatever the zone.
+
+A missing date, or one that can't be read as a date, answers `400 Bad Request`, as for the report. So does a `time_zone` that isn't a time zone. An empty `time_zone` is the same as none.
 
 The response includes:
 * `schedule_entries` - one-time schedule entries the current user takes part in that overlap the window
@@ -24,7 +28,7 @@ The response includes:
 
 Overlap, not containment, decides: an entry that started before the window and is still running is included, and so is a to-do that runs from before the window to a due date after it.
 
-Times are in UTC.
+A timed entry's `starts_at` and `ends_at` are in UTC. A recurring occurrence's are on its series' own zone's clock, with that zone's offset. Read either as an instant.
 
 ###### Example JSON Response
 <!-- START GET /my/schedules/upcoming.json -->
@@ -212,5 +216,5 @@ Times are in UTC.
 ###### Copy as cURL
 
 ```shell
-curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/my/schedules/upcoming.json?window_starts_on=2025-10-10&window_ends_on=2025-10-17"
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/my/schedules/upcoming.json?window_starts_on=2026-12-04&window_ends_on=2026-12-11"
 ```

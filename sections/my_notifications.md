@@ -10,6 +10,11 @@ Endpoints:
 - [Get notifications](#get-notifications)
 - [Get bubble-ups](#get-bubble-ups)
 - [Mark as read](#mark-as-read)
+- [Get notification settings](#get-notification-settings)
+- [Update notification settings](#update-notification-settings)
+- [Turn notifications on](#turn-notifications-on)
+- [Turn notifications off](#turn-notifications-off)
+- [Snooze notifications](#snooze-notifications)
 
 
 Get notifications
@@ -363,6 +368,127 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" \
   -X PUT \
   -d '{ "readables": ["BAh7BkkiC19yYWlscwY6BkVU..."] }' \
   https://3.basecampapi.com/$ACCOUNT_ID/my/unreads.json
+```
+
+Get notification settings
+-------------------------
+
+* `GET /my/notifications.json` will return the current user's notification settings.
+
+The settings include:
+
+* `state` - whether notifications are on, and if not, why: `on`, `snoozed` (paused until `refresh_at`), `off_by_choice` (turned off until turned on again), `off_by_schedule` (outside the user's notification schedule, until `refresh_at`), or `off_de_facto` (email, push and web notifications are each turned off).
+* `hide_badge_counts` - `true` when unread badges leave out the count.
+* `sort_pings_first` - `true` when Pings sort above other notifications.
+* `refresh_in` - seconds until `refresh_at`, rounded up. Present only with `refresh_at`.
+* `refresh_at` - when the current snooze or off-schedule period ends, and so when to read the settings again. Absent when neither is running.
+
+###### Example JSON Response
+
+```json
+{
+  "state": "snoozed",
+  "hide_badge_counts": true,
+  "sort_pings_first": false,
+  "refresh_in": 3600,
+  "refresh_at": "2026-12-15T22:09:30Z"
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" https://3.basecampapi.com/$ACCOUNT_ID/my/notifications.json
+```
+
+Update notification settings
+----------------------------
+
+* `PUT /my/notifications.json` chooses whether Pings sort above other notifications.
+
+**Required parameters**: `sort_pings_first` as `true` or `false`.
+
+This endpoint will return `200 OK` with the current user's [notification settings](#get-notification-settings), or `400 Bad Request` without `sort_pings_first`.
+
+###### Example JSON Request
+
+```json
+{
+  "sort_pings_first": true
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"sort_pings_first":true}' -X PUT \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/notifications.json
+```
+
+Turn notifications on
+---------------------
+
+* `POST /my/notifications.json` turns the current user's notifications on, ending a snooze or a choice to turn them off.
+
+This endpoint will return `200 OK` with the current user's [notification settings](#get-notification-settings). Outside the user's notification schedule, `state` is then `off_by_schedule`.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X POST \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/notifications.json
+```
+
+Turn notifications off
+----------------------
+
+* `DELETE /my/notifications.json` turns the current user's notifications off until they're turned on again.
+
+This endpoint will return `200 OK` with the current user's [notification settings](#get-notification-settings), whose `state` is `off_by_choice`.
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X DELETE \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/notifications.json
+```
+
+Snooze notifications
+--------------------
+
+* `PUT /my/notifications/snooze.json` pauses the current user's notifications for a while, replacing any snooze or choice to turn them off.
+
+**Required parameters**: `duration` as the number of seconds to snooze for. A `duration` of `0` or less, or one that isn't a number, turns notifications on instead, as [turning them on](#turn-notifications-on) does.
+
+This endpoint will return `200 OK` with the current user's [notification settings](#get-notification-settings), whose `state` is `snoozed` and whose `refresh_at` is when the snooze ends.
+
+###### Example JSON Request
+
+```json
+{
+  "duration": 3600
+}
+```
+
+###### Example JSON Response
+
+```json
+{
+  "state": "snoozed",
+  "hide_badge_counts": true,
+  "sort_pings_first": false,
+  "refresh_in": 3600,
+  "refresh_at": "2026-12-15T22:09:30Z"
+}
+```
+
+###### Copy as cURL
+
+```shell
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"duration":3600}' -X PUT \
+  https://3.basecampapi.com/$ACCOUNT_ID/my/notifications/snooze.json
 ```
 
 [1]: people.md#people

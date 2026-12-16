@@ -10,6 +10,14 @@ authenticated user.
 For historical reasons the path and the wire type say `stack(s)` rather than
 `folder(s)`; they are the same thing.
 
+When at least one project in a folder has a [gauge][gauges] turned on, the
+folder carries two links to those projects' gauges, and both are `null`
+otherwise:
+
+* `gauges_url` - the API resource: [Get gauges](gauges.md#get-gauges) with
+  `bucket_ids` set to the folder's projects
+* `gauges_app_url` - the same gauges in Basecamp's web app, Mission Control
+
 Endpoints:
 
 - [Get folders](#get-folders)
@@ -38,6 +46,7 @@ Get folders
     "is_emoji_only_name": false,
     "star_url": "https://3.basecampapi.com/195539477/buckets/2085958513/stars.json",
     "gauges_url": null,
+    "gauges_app_url": null,
     "color": null,
     "image_url": null,
     "url": "https://3.basecampapi.com/195539477/stacks/2085958513.json"
@@ -71,6 +80,7 @@ Get a folder
   "is_emoji_only_name": false,
   "star_url": "https://3.basecampapi.com/195539477/buckets/2085958513/stars.json",
   "gauges_url": null,
+  "gauges_app_url": null,
   "color": null,
   "image_url": null,
   "url": "https://3.basecampapi.com/195539477/stacks/2085958513.json",
@@ -125,6 +135,7 @@ including its grouped `projects`:
   "is_emoji_only_name": false,
   "star_url": "https://3.basecampapi.com/195539477/buckets/2085958513/stars.json",
   "gauges_url": null,
+  "gauges_app_url": null,
   "color": null,
   "image_url": null,
   "url": "https://3.basecampapi.com/195539477/stacks/2085958513.json",
@@ -177,6 +188,7 @@ Returns `200 OK` with the updated folder's JSON shape:
   "is_emoji_only_name": false,
   "star_url": "https://3.basecampapi.com/195539477/buckets/2085958513/stars.json",
   "gauges_url": null,
+  "gauges_app_url": null,
   "color": null,
   "image_url": null,
   "url": "https://3.basecampapi.com/195539477/stacks/2085958513.json",
@@ -210,3 +222,4 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -X DELETE \
 ```
 
 [projects]: projects.md
+[gauges]: gauges.md
