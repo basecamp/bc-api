@@ -1080,6 +1080,12 @@ Get upcoming schedule
 * `window_starts_on` - the start date of the window (ISO 8601, `YYYY-MM-DD`)
 * `window_ends_on` - the end date of the window (ISO 8601, `YYYY-MM-DD`)
 
+**Optional query parameters**:
+
+* `time_zone` - an IANA time zone name, such as `America/Chicago`. The window then opens at midnight on `window_starts_on` and closes at the end of `window_ends_on` in that zone, rather than in UTC. It decides only which timed entries and occurrences are in the window, not how their times are given. All-day entries, to-dos, cards and steps are in it by their dates, whatever the zone.
+
+A missing date, or one that can't be read as a date, answers `400 Bad Request`. So does a `time_zone` that isn't a time zone. An empty `time_zone` is the same as none.
+
 The response includes:
 * `schedule_entries` - one-time schedule entries within the window
 * `recurring_schedule_entry_occurrences` - occurrences of recurring schedule entries within the window
@@ -1267,7 +1273,7 @@ Each also has `highlighted`, whether the entry is highlighted on its schedule. A
 ###### Copy as cURL
 
 ```shell
-curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/reports/schedules/upcoming.json?window_starts_on=2025-10-10&window_ends_on=2025-10-17"
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://3.basecampapi.com/$ACCOUNT_ID/reports/schedules/upcoming.json?window_starts_on=2026-07-21&window_ends_on=2026-07-28"
 ```
 
 [pagination]: ../README.md#pagination

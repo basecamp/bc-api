@@ -97,7 +97,7 @@ A reply to another comment also has:
 
 * `original_id` - the ID of the comment it quotes.
 * `excerpt` - the part of that comment the reply quotes, when it quotes only a part. Show it instead of the quoted comment's `content`.
-* `original` - the quoted comment: `id`, `status`, `created_at`, `url`, `app_url`, `creator` (`id`, `name` and `avatar_url`), `content` and `content_attachments`. It never has its own `original`. It is left out when the quoted comment is in the trash or deleted; show that the original comment was deleted, with the `excerpt` if there is one.
+* `original` - the quoted comment: `id`, `status`, `title`, `created_at`, `type` (always `Comment`), `url`, `app_url`, `creator` (`id`, `name` and `avatar_url`), `content` and `content_attachments`. It never has its own `original`. It is left out when the quoted comment is in the trash or deleted; show that the original comment was deleted, with the `excerpt` if there is one.
 
 A comment that isn't a reply has none of these keys. Lists of comments have them too.
 
