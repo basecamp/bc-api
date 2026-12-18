@@ -235,11 +235,11 @@ Update a question answer
 
 * `PUT /question_answers/2.json` allows changing the answer with an ID of `2`.
 
-**Required parameters**:
+**Parameters** (send at least one; omitted fields are left unchanged):
 * `content` containing the updated answer text.
 * `group_on` - a date (ISO 8601) to group this answer with others from the same day.
 
-Send both fields when updating an answer, even if you're only changing one of them.
+Send only the one you're changing. Neither can be blank: `""` is refused with `422 Unprocessable Entity`.
 
 This endpoint will return `200 OK` and the updated question answer in the response body if the update was a success.
 

@@ -258,7 +258,7 @@ This endpoint will return `200 OK` with the current JSON representation of the c
 
 **Required parameters**:
 
-* `color` - the color. Available values: `[ white red orange yellow green blue aqua purple gray pink brown ]`
+* `color` - the color. Available values: `[ white red orange yellow green blue aqua purple gray pink brown ]`. Send `""` to clear it; leaving it out is refused with `422 Unprocessable Entity`.
 
 ###### Example JSON Request
 
