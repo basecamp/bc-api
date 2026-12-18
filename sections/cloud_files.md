@@ -244,9 +244,10 @@ Update a cloud file
 * `PUT /cloud_files/2.json` will update the [cloud file][cloud_files] with an ID of `2`.
   The legacy bucket-scoped path `PUT /buckets/1/cloud_files/2.json` is also accepted.
 
-Update accepts `title`, `url`, `service`, and `description`, and all four are sent
-on every update — the controller replaces the recordable on each call rather than
-patching individual fields. Updating a drafted cloud file also publishes it.
+Update accepts `title`, `url`, `service`, and `description`. Omitted fields are left
+unchanged; send `""` to clear the description. An update has to send at least one of
+them: one without is refused with `400 Bad Request`. Updating a drafted cloud file also
+publishes it.
 
 Subscribers are only replaced when you address them: omit both `subscriptions` and
 `notify` and a drafted cloud file keeps its current subscribers; send either one to

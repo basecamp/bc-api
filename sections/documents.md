@@ -204,6 +204,8 @@ Update a document
 
 * `PUT /documents/2.json` allows changing the title and content of the document with an ID of `2`.
 
+Send `title`, `content`, or both: neither is required, and omitted fields are left unchanged.
+
 This endpoint will return `200 OK` with the current JSON representation of the document if the update was a success. See the [Get a document](#get-a-document) endpoint for more info on the payload.
 
 ###### Example JSON Request
@@ -226,7 +228,7 @@ curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/j
 Publishing a draft
 ------------------
 
-Publish a [draft](drafts.md) document by updating it with `status` set to `active`. Unlike a message, a document update **replaces** the document rather than merging, so you must resend `title` and `content` alongside `status`:
+Publish a [draft](drafts.md) document by updating it with `status` set to `active`, along with the `title` and `content` it should be published with:
 
 ```json
 {
@@ -236,7 +238,7 @@ Publish a [draft](drafts.md) document by updating it with `status` set to `activ
 }
 ```
 
-A status-only update fails with `400 Bad Request` (the `document` parameters are required), and omitting a field clears its value.
+As with any update, a field you leave out keeps its last saved value.
 
 Subscribers are the exception. They're only replaced when you address them: omit both `subscriptions` and `notify` and a drafted document keeps its current subscribers; send either one to recompute the list. The creator and whoever makes the update are always on the list. Publishing posts the document and notifies its subscribers exactly once — the same publication side-effects as [publishing a message](messages.md#publishing-a-draft).
 

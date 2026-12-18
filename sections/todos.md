@@ -336,15 +336,15 @@ Update a to-do
 
 This endpoint will return `200 OK` with the current JSON representation of the to-do if the update was a success. See the [Get a to-do](#get-a-to-do) endpoint for more info on the payload.
 
-**Required parameters**: Pass _all existing parameters_ in addition to those being updated. Omitting a parameter will clear its value, for example, empty/missing `assignee_ids` clears existing assignees. The one exception is `repetition_schedule_attributes`: omitting it keeps the to-do's repetition schedule.
-* `content` for what the to-do is for. This one is always required, it can't be omitted as it can't be blank.
+**Optional parameters**: Send only what you're changing. Omitted fields are left unchanged; send `""` (or `[]` for a list) to clear one.
+* `content` for what the to-do is for. It can't be blank, so `""` is refused with `422 Unprocessable Entity`.
 * `description` - containing information about the to-do. See our [Rich text guide][3] for what HTML tags allowed.
-* `assignee_ids` - an array of people that will be assigned to this to-do. Please see the [Get people][4] endpoints to retrieve them.
-* `completion_subscriber_ids` - an array of people that will be notified on to-do completion. Please see the [Get people][4] endpoints to retrieve them.
-* `notify` - when set to `true`, will notify the assignees about being assigned.
-* `due_on` - a date when the to-do should be completed.
-* `starts_on` - allows the to-do to run from this date to the `due_on` date.
-* `repetition_schedule_attributes` - changes how the to-do repeats, as in [Create a to-do](#create-a-to-do). Omit it to keep the current schedule. Pass `null`, or a `schedule` with an empty `frequency`, to stop the to-do repeating. A schedule that can't repeat stops it too, so check the returned `repetition_schedule` after changing one. A kept schedule follows the dates the update leaves: it repeats from the new `starts_on`, or `due_on` when there's no start date, and stops when the update clears both.
+* `assignee_ids` - an array of people that will be assigned to this to-do, replacing the current ones; `[]` removes them all. Please see the [Get people][4] endpoints to retrieve them.
+* `completion_subscriber_ids` - an array of people that will be notified on to-do completion, replacing the current ones; `[]` removes them all. Please see the [Get people][4] endpoints to retrieve them.
+* `notify` - when set to `true`, will notify the people this update newly assigns. Those already assigned aren't notified again.
+* `due_on` - a date when the to-do should be completed. `""` clears it, and clears `starts_on` too, since a to-do can't start without being due.
+* `starts_on` - allows the to-do to run from this date to the `due_on` date. `""` clears only the start. A start sent without `due_on` keeps the current due date, or becomes the due date when there isn't one. A start after the due date is refused with `422 Unprocessable Entity`, but a `due_on` sent without `starts_on` that lands before the current start clears the start.
+* `repetition_schedule_attributes` - changes how the to-do repeats, as in [Create a to-do](#create-a-to-do). Omit it to keep the current schedule; a schedule you send replaces it whole. Pass `null`, or a `schedule` with an empty `frequency`, to stop the to-do repeating. A schedule that can't repeat stops it too, so check the returned `repetition_schedule` after changing one. A kept schedule follows the dates the update leaves: it repeats from the new `starts_on`, or `due_on` when there's no start date, and stops when the update clears both.
 
 For example, to update the to-do's `content` from [Create a to-do](#create-a-todo):
 
@@ -352,9 +352,7 @@ For example, to update the to-do's `content` from [Create a to-do](#create-a-tod
 
 ```json
 {
-  "content": "Only changing content! Passing the rest to preserve them.",
-  "description": "<div><em>Try that new language!</em></div>",
-  "due_on": "2016-05-01"
+  "content": "Only changing content! The rest is left as it is."
 }
 ```
 
@@ -362,7 +360,7 @@ For example, to update the to-do's `content` from [Create a to-do](#create-a-tod
 
 ```shell
 curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
-  -d '{"content":"Only changing content! Passing the rest to preserve them.","description":"<div><em>Try that new language!</em></div>","due_on":"2016-05-01"}' -X PUT \
+  -d '{"content":"Only changing content! The rest is left as it is."}' -X PUT \
   https://3.basecampapi.com/$ACCOUNT_ID/todos/2.json
 ```
 

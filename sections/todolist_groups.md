@@ -289,8 +289,10 @@ Update a to-do list group
 
 _Optional parameters_:
 
-* `color` of the group. Available values: `[ white red orange yellow green blue aqua purple gray pink brown ]`. Omitting it, or sending `""`, clears the color, so send the current one to keep it.
-* `name` of the group. Sending a name clears the group's description. To rename a group and keep its description, [update it as a to-do list](todolists.md#update-a-to-do-list) instead, which leaves its color alone.
+Omitted fields are left unchanged.
+
+* `color` of the group. Available values: `[ white red orange yellow green blue aqua purple gray pink brown ]`. Send `""` to clear it.
+* `name` of the group. Renaming keeps the group's color and description.
 
 This endpoint will return `200 OK` with the current JSON representation of the group if the update was a success. See the [Get a to-do list group](#get-a-to-do-list-group) endpoint for more info on the payload. It returns `422 Unprocessable Entity` if the color isn't one of the available values.
 

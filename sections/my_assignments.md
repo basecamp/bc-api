@@ -1038,7 +1038,7 @@ Assignments are created and changed through the to-do, card, and card table step
 * **Complete or reopen** — a to-do uses its [completion](todos.md#complete-a-to-do) endpoint (`POST`/`DELETE /todos/:id/completion.json`). A subtask uses its [completion](subtasks.md#complete-a-subtask) endpoint (`POST`/`DELETE /subtasks/:id/completion.json`). A card has no completion endpoint: it's completed by moving it into a done column and reopened by moving it out, via [Move a card](card_table_cards.md#move-a-card) (`POST /card_tables/cards/:id/moves.json` with the destination `column_id`).
 * **Reschedule** — update a [to-do](todos.md#update-a-to-do) with `due_on` and, optionally, `starts_on`. A [card](card_table_cards.md#update-a-card) is rescheduled with `due_on` only — cards have no `starts_on` — and a card table [step](card_table_steps.md#update-a-step) likewise takes `due_on`, on its own update endpoint.
 
-**Note:** these updates replace omitted fields. A to-do update and a card table step update both clear any field you don't send — including `assignee_ids`, `due_on`, and (for steps) `title` — so resend the current values you want to keep. A card update is the one that preserves omitted `title` and `content`, but even there `due_on` is cleared unless you resend it. In short: to change only assignees or only the due date, echo the record's other current fields in the same request.
+**Note:** these updates leave omitted fields unchanged, so to change only assignees or only the due date, send just that field. Send `[]` to remove every assignee, or `""` (or `null`) to clear the due date.
 
 
 Prioritize an assignment

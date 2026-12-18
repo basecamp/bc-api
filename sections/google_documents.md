@@ -227,9 +227,9 @@ Update a Google document
   with an ID of `2`. The legacy bucket-scoped path
   `PUT /buckets/1/google_documents/2.json` is also accepted.
 
-Update accepts `title`, `url`, `document_type`, and `description`, and all four are
-sent on every update — the controller replaces the recordable on each call rather than
-patching individual fields. `status` is also accepted.
+Update accepts `title`, `url`, `document_type`, and `description`. Omitted fields are
+left unchanged; send `""` to clear the description. `status` is also accepted, alone if
+that's all you're changing.
 
 Subscribers are only replaced when you address them: omit both `subscriptions` and
 `notify` and a drafted Google document keeps its current subscribers; send either one

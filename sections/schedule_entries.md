@@ -332,13 +332,13 @@ Update a schedule entry
 
 * `PUT /schedule_entries/2.json` allows changing of the schedule entry with an ID of `2`.
 
-Clients may change any of the required or optional parameters as listed in the [Create a schedule entry](#create-a-schedule-entry) endpoint. That includes adding a `recurrence_schedule` to make a non-recurring entry recur. An entry that already recurs can't be changed through this endpoint, though: it redirects to the entry's first occurrence, like [Get a schedule entry](#get-a-schedule-entry) does. Change it through [Update a schedule entry occurrence](#update-a-schedule-entry-occurrence) instead.
+Clients may change any of the parameters listed in the [Create a schedule entry](#create-a-schedule-entry) endpoint, none of them required here: send only what you're changing, and omitted fields are left unchanged (details below). That includes adding a `recurrence_schedule` to make a non-recurring entry recur. An entry that already recurs can't be changed through this endpoint, though: it redirects to the entry's first occurrence, like [Get a schedule entry](#get-a-schedule-entry) does. Change it through [Update a schedule entry occurrence](#update-a-schedule-entry-occurrence) instead.
 
 This endpoint will return `200 OK` with the current JSON representation of the schedule entry if the update was a success. See the [Get a schedule entry](#get-a-schedule-entry) endpoint for more info on the payload.
 
 Participants are only replaced when you address them: omit `participant_ids` and the entry keeps its current participants; send `"participant_ids": []` to remove them all.
 
-`url` and `highlighted` behave the same way: omit them and the entry keeps its current join link and highlight; send `"url": ""` to clear the link, or `"highlighted": false` to remove the highlight. Every other attribute you omit is cleared, so send the full set you want the entry to have.
+Every other attribute works the same way: omitted fields are left unchanged. Send `""` to clear one, such as `"url": ""` for the join link, or `false` for a flag, such as `"highlighted": false`. `all_day` and `highlighted` can't be `null`; sending it is refused with `422 Unprocessable Entity`. A `recurrence_schedule` you send replaces the current one whole, and one with an empty `frequency` stops the entry repeating; `recurs_until` is kept unless you send it. A `starts_at` or `ends_at` that moves the entry so it ends before it starts is refused with `422 Unprocessable Entity`; send both to move the entry past its current end.
 
 Subscribers work the same way, except that participants address them too — a drafted entry's subscribers are derived from its participants. So a draft keeps its current subscribers only when the request omits `subscriptions`, `notify`, **and** the participant parameters; sending any of them recomputes the list, which is what unsubscribes someone you drop from the entry. The creator is always on the list.
 
