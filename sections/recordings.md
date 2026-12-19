@@ -107,6 +107,7 @@ Moving runs in the background. The endpoint answers immediately with a [filing](
   * a document, upload, cloud file, Google document or folder moves into a `vault` (Docs & Files).
   * a schedule entry moves into a `schedule`.
   * a check-in question moves into a `questionnaire` (Automatic Check-ins).
+  * a check-in answer moves into a question, found with [Get questions](questions.md#get-questions). The question may be in the answer's own project or another one, but it can't be archived or trashed, or, for a move, the question the answer is already under. The answer keeps its author and the day it's grouped under.
   * an email forward moves into an `inbox` (Email Forwards).
   * a to-do list moves into a `todoset` (To-dos).
   * a to-do, or a to-do list group, moves into a to-do list, found with [Get to-do lists](todolists.md#get-to-do-lists). The list may be in the to-do's own project or another one, but it can't be a group, an archived or trashed list, or, for a move, the list the to-do is already in. A group moved into a list becomes a group in that list.
@@ -118,7 +119,7 @@ _Optional parameters_:
 
 Returns `201 Created` with the filing, and its URL in the `Location` header. Returns `403 Forbidden` if the recording can't be moved on its own (see below) or the current user isn't allowed to move it, or it's a tool and the current user isn't allowed to change the destination project's tools, `404 Not Found` if the destination isn't one the current user can move it into, `422 Unprocessable Entity` if the move can't start, such as when the recording is already being moved or the destination can't take it, and `400 Bad Request` if neither destination parameter is given.
 
-Only the recordings listed above, and the dock tools, move on their own. Everything else moves only along with its parent and returns `403 Forbidden`: comments, attachments, card steps, check-in answers, hill chart updates, external links, card table columns that every card table has (Triage, Not now, Done and On hold), and anything outside a tool, such as client correspondence and approvals. To move one, move the recording or tool it belongs to.
+Only the recordings listed above, and the dock tools, move on their own. Everything else moves only along with its parent and returns `403 Forbidden`: comments, attachments, card steps, hill chart updates, external links, card table columns that every card table has (Triage, Not now, Done and On hold), and anything outside a tool, such as client correspondence and approvals. To move one, move the recording or tool it belongs to.
 
 A recording in the trash, or inside something that's in the trash, comes out of the trash in its destination as if it had been restored, and so does a copy of one, leaving the original in the trash.
 
