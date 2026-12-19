@@ -120,6 +120,23 @@ Using HTTP caching
 You must use HTTP freshness headers to speed up your application and lighten the load on our servers. Most API responses will include an `ETag` or `Last-Modified` header. When you first request a resource, store these values. On subsequent requests, submit them back to us as `If-None-Match` and `If-Modified-Since`, respectively. If the resource hasn't changed since your last request, you'll get a `304 Not Modified` response with no body, saving you the time and bandwidth of sending something you already have.
 
 
+Reading your own writes
+-----------------------
+
+Reads are usually served from a copy of the database that can briefly lag behind the latest writes, so a read right after your own change can come back without it. When that matters, for example when you confirm a change by reading the list it belongs to, carry the `Fresh-After` header:
+
+* Every successful `POST`, `PUT`, `PATCH` or `DELETE` made with an OAuth access token returns a `Fresh-After` header holding a token, like `Fresh-After: v1.gze8H4bVU1_u…`. Treat the token as opaque, as you would a pagination cursor: store it as given and don't parse it. It is up to 512 characters of `A`–`Z`, `a`–`z`, `0`–`9`, `.`, `_` and `-`.
+* Send it back on the `GET` and `HEAD` requests that follow, for up to 15 seconds after you received it: `Fresh-After: <token>`. Keep each token you receive for its 15 seconds and send all you hold, separated by commas (`Fresh-After: <token>, <token>`), or the 4 newest if you hold more. A newer token doesn't replace an older one, even when you make one request at a time.
+* A token belongs to the account of the request that received it, and keeps working after you refresh your access token. Sent with another account, it is ignored. You don't need to check a token yourself: we verify each one.
+* A read that sends a token answers `Freshness: fresh` when it reflects every write those tokens came from, and `Freshness: stale` when it may not have caught up yet. A stale response carries `Cache-Control: private, no-store` and no `ETag` or `Last-Modified`: don't cache it, and read again shortly if you need the write. A `304 Not Modified` is marked the same way: a fresh 304 confirms the copy you hold, and a stale one confirms nothing.
+* A response with a `Freshness` header also carries `Vary: Fresh-After`, so an HTTP cache keeps a separate copy for each token, and none for a stale answer. A cached copy without a `Freshness` header claims nothing.
+* A response that shared caches may keep, such as an avatar, never claims `fresh`; it comes without a `Freshness` header.
+* A response without `Freshness` makes no claim either way. That happens when no token was sent, or the tokens were older than 15 seconds or not ones we could read. A token we can't use is ignored, never an error, so it's safe to send one you're unsure of.
+* Requests that change data ignore `Fresh-After`.
+
+`fresh` covers the records your writes changed and the lists they appear in. It doesn't cover search results, which are indexed a little after the write, work that happens later in the background, or the parts of a response cached under keys your write doesn't change, such as a person's details nested in a list.
+
+
 Handling errors
 ---------------
 
