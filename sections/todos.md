@@ -310,6 +310,8 @@ _Optional parameters_:
 
 This endpoint will return `201 Created` with the current JSON representation of the to-do if the creation was a success. See the [Get a to-do](#get-a-to-do) endpoint for more info on the payload. It returns `422 Unprocessable Entity` if the to-do list is in the trash.
 
+Send an `Idempotency-Key` header to make this create safe to retry: a resend with the same key returns the to-do the first request created instead of creating it again. See [Retrying creates safely](../README.md#retrying-creates-safely).
+
 ###### Example JSON Request
 
 ```json

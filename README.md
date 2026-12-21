@@ -162,6 +162,36 @@ API requests may 404 due to deleted content, an inactive account, missing user p
 * Inaccessible items. 404 Not Found response. Due to a deleted item or insufficient permissions.
 
 
+Retrying creates safely
+-----------------------
+
+A create whose response never arrived may or may not have happened. Sending it again blind risks making a second one, so creates take an `Idempotency-Key` header: send the same key again, and you get back what the first request made instead of a duplicate.
+
+Every `POST` that creates something takes a key, bodiless ones too, such as joining a project, pinning a message or enabling a tool. So do a few `POST`s that move or reorder things (moving a card or a column, repositioning a step, moving a recording or an Up Next item) and setting an out-of-office. The `POST`s that don't take one are those a resend can't double: turning something on that's already on, completing what's already complete, and requests that store nothing, such as [creating a stream ticket](sections/event_feed.md#create-a-stream-ticket). Send those without a key; see below for what happens if you don't.
+
+Mint a new key for each create you intend, before you first send it, and reuse it only to resend that same create. Make it a [UUIDv7](https://www.rfc-editor.org/rfc/rfc9562#name-uuid-version-7), which carries the time it was minted. Most languages have one built in; in Ruby it's `SecureRandom.uuid_v7`:
+
+```shell
+IDEMPOTENCY_KEY=$(ruby -rsecurerandom -e 'puts SecureRandom.uuid_v7')
+
+curl -s -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: \"$IDEMPOTENCY_KEY\"" \
+  -d '{"content":"Pick up the cake"}' \
+  https://3.basecampapi.com/$ACCOUNT_ID/buckets/1/todolists/2/todos.json
+```
+
+* **The key** is a quoted string of 1 to 255 printable ASCII characters, as the [Idempotency-Key draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) describes it. We also take the same characters unquoted, without spaces, so `Idempotency-Key: 01941f29-7c8e-7b3a-9d4f-2a6c8e1b5f30` is the same key. Keys are compared exactly: `abc` and `ABC` are two keys. A key we can't read answers `400 Bad Request` with `{"code": "idempotency_key_invalid"}`, and nothing is created.
+* **A key is yours alone**: it belongs to the person making the request, in that account, through that app, for that kind of create. Anyone else, or another kind of create, can use the same key without meeting yours.
+* **Keys last an hour.** We remember a key for an hour after its first request. A UUIDv7 key minted more than an hour ago is refused with `410 Gone` and `{"code": "idempotency_key_expired"}`, and nothing is created, so a late resend can never make a second record. One dated more than an hour ahead of our clock, from a clock that's badly wrong, is refused with `400 Bad Request` and `{"code": "idempotency_key_invalid"}`, and nothing is created: fix the clock, or send a key that isn't a UUIDv7. A key that isn't a UUIDv7 is remembered for the hour too, but a resend after that is taken as a new create. If your app has been offline longer than an hour, don't resend: check whether the create landed (list the parent's records, for example) and create only what's missing, under a new key.
+* **How you know keys are honored**: while keys are honored, every successful response from the API carries `Idempotency-Key-Honored: ?1`, and so do most error responses (a few, such as a server error or a path we don't know, may not). Resend a create automatically only once you've seen that header. A successful response without it means keys aren't honored right now: stop resending automatically until you see it again.
+* **A key on a `POST` that doesn't take one** answers `400 Bad Request` with `{"code": "idempotency_unsupported"}`, and nothing is done. Send it again without the key.
+* **A resend of a create that happened** gets the same status and JSON as the first response, plus `Idempotent-Replayed: true`. The JSON shows the record as it is now, to you as you are now, so it includes any changes made since. If it's since been deleted or moved where you can't see it from here you'll get `404 Not Found`, and if you've lost access to its project, the same refusal any request there gets. Either way nothing is created again. A replay carries a `Fresh-After` token like any successful write, covering the create it replays (see [Reading your own writes](#reading-your-own-writes)).
+* **A resend while the first request is still being processed** answers `409 Conflict` with `Retry-After: 1` and `{"code": "idempotency_in_progress"}`. Wait and send it again.
+* **A resend after a first request that ended without a known outcome**, such as one interrupted after it saved, answers `409 Conflict` with `{"code": "idempotency_outcome_unknown"}` and no `Retry-After`. Nothing is created. Don't resend it: check whether the create landed, as above.
+* **The same key with a different request**, such as another body, another parent or another `Accept`, answers `422 Unprocessable Entity` with `{"code": "idempotency_key_reused"}`. Nothing is created.
+* **When we can't check keys**, a request that carries one answers `503 Service Unavailable` with `Retry-After` and `{"code": "idempotency_unavailable"}`, and nothing is created. Send it again under the same key.
+
+
 Rich text content
 -----------------
 
