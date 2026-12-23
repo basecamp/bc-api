@@ -53,7 +53,7 @@ Trash a recording
 
 * `PUT /recordings/2/status/trashed.json` will mark the recording with an ID of `2` as trashed.
 
-No parameters required. Returns `204 No Content` if successful.
+No parameters required. Returns `204 No Content` if successful. Where the account limits archiving and trashing to admins and creators, someone who created the recording but not everything inside it can't trash it: that returns `403 Forbidden` with the reason in the JSON body's `error`.
 
 ###### Copy as cURL
 
@@ -68,7 +68,7 @@ Archive a recording
 
 * `PUT /recordings/2/status/archived.json` will mark the recording with an ID of `2` as archived.
 
-No parameters required. Returns `204 No Content` if successful.
+No parameters required. Returns `204 No Content` if successful. Where the account limits archiving and trashing to admins and creators, someone who created the recording but not everything inside it can't archive it: that returns `403 Forbidden` with the reason in the JSON body's `error`.
 
 ###### Copy as cURL
 
