@@ -362,7 +362,7 @@ Create a Campfire line
 **Required parameters**: `content` as the body for the Campfire line, except for galleries.
 
 * For a named command, send `type=integration_command`, `service_name` (the bot name without `!`), `command` (the arguments), and `content` (the full line). Queued commands, including retries, return `202 Accepted`. Agents acting as themselves get `403 Forbidden`.
-* For a gallery, send `type=upload`, `name` (the label), and `sgid` (an array of `attachable_sgid` strings from [uploaded attachments](attachments.md#create-an-attachment)). This returns `201 Created` with one line for all eligible files, even in a Ping with a bot.
+* For a gallery, send `type=upload`, `name` (the label), and `sgid` (an array of `attachable_sgid` strings from [uploaded attachments](attachments.md#create-an-attachment), at most 500 per line). This returns `201 Created` with one line for all eligible files, even in a Ping with a bot, or `422 Unprocessable Entity` when `sgid` exceeds 500 items.
 
 _Optional parameters_:
 
